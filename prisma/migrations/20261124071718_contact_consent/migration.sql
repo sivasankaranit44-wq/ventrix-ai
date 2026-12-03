@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE `contact` ADD COLUMN `consentAt` DATETIME(3) NULL,
+    ADD COLUMN `consentSource` VARCHAR(191) NOT NULL DEFAULT 'MANUAL',
+    ADD COLUMN `consentStatus` VARCHAR(191) NOT NULL DEFAULT 'OPTED_IN',
+    ADD COLUMN `optedOutAt` DATETIME(3) NULL;

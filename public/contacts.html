@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contacts — Ventrix AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+
+:root{--green:#25d366;--green-dark:#128c7e;--green-deep:#075e54;--navy:#172b4d;--text:#344054;--muted:#667085;--light:#f5f7fa;--border:#e4e7ec;--success:#12b76a;--warning:#f79009;--danger:#f04438;--blue:#2970ff;--purple:#7f56d9;--shadow:0 12px 30px rgba(16,24,40,.07);--radius:16px}
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{min-height:100vh;overflow-x:hidden;color:var(--text);background:var(--light);font-family:Inter,sans-serif}
+button,input,select{font-family:inherit}button{cursor:pointer;border:0}a{text-decoration:none;color:inherit}
+@keyframes fadeUp{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:none}}
+@keyframes fadeRight{from{opacity:0;transform:translateX(-25px)}to{opacity:1;transform:none}}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:none}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(37,211,102,.4)}50%{box-shadow:0 0 0 10px rgba(37,211,102,0)}}
+@keyframes popIn{0%{opacity:0;transform:translateY(14px) scale(.96)}100%{opacity:1;transform:none}}
+@keyframes gradientMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.app{display:flex;min-height:100vh}
+.sidebar{position:fixed;z-index:1000;top:0;left:0;width:265px;height:100vh;padding:23px 16px;overflow-y:auto;color:#98a2b3;background:linear-gradient(180deg,#101828,#172b4d);box-shadow:8px 0 30px rgba(16,24,40,.1);transition:.35s;animation:fadeRight .7s both}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 9px 32px}
+.brand-logo{display:grid;width:44px;height:44px;color:#fff;background:linear-gradient(135deg,var(--green-deep),var(--green));border-radius:14px;place-items:center;font-size:22px;animation:glow 2.8s infinite}
+.brand h1{color:#fff;font-size:15px;font-weight:800}.brand span{display:block;margin-top:4px;color:#98a2b3;font-size:10px}
+.menu-label{padding:14px 11px 9px;color:#667085;font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.nav-list{display:flex;flex-direction:column;gap:4px;list-style:none}
+.nav-link{display:flex;align-items:center;gap:12px;padding:12px;color:#98a2b3;border-radius:10px;font-size:12px;transition:.25s}
+.nav-link i{width:19px;color:#98a2b3;text-align:center;font-size:16px}
+.nav-link:hover{color:#fff;background:rgba(255,255,255,.08);transform:translateX(4px)}
+.nav-link:hover i{color:var(--green)}
+.nav-link.active{color:#fff;background:linear-gradient(135deg,var(--green-deep),var(--green-dark));font-weight:700}
+.nav-link.active i{color:#fff}
+.upgrade-card{margin-top:32px;padding:16px;background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.2);border-radius:13px}
+.upgrade-card h3{margin-bottom:6px;color:#fff;font-size:12px}.upgrade-card p{margin-bottom:13px;color:#98a2b3;font-size:10px}
+.upgrade-button{width:100%;padding:9px;color:#fff;background:var(--green-dark);border-radius:8px;font-size:10px;font-weight:700}
+.main{width:calc(100% - 265px);min-width:0;margin-left:265px}
+.topbar{display:flex;align-items:center;justify-content:space-between;min-height:76px;padding:15px 32px;background:rgba(255,255,255,.9);border-bottom:1px solid var(--border);backdrop-filter:blur(14px);animation:fadeDown .7s both}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.mobile-menu{display:none;width:37px;height:37px;color:var(--navy);background:var(--light);border-radius:9px;font-size:17px}
+.topbar-title h2{color:var(--navy);font-size:20px}.topbar-title p{margin-top:4px;color:var(--muted);font-size:11px}
+.topbar-right{display:flex;align-items:center;gap:13px}
+.avatar{display:grid;width:37px;height:37px;color:#fff;background:linear-gradient(135deg,var(--blue),var(--purple));border-radius:50%;place-items:center;font-size:12px;font-weight:800}
+.content{padding:30px 32px;animation:fadeUp .7s both}
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-bottom:18px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.card h3{color:var(--navy);font-size:15px}.card .sub{margin-top:4px;color:var(--muted);font-size:10.5px}
+.btn{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 15px;border-radius:9px;font-size:11px;font-weight:800;transition:.25s;border:1px solid transparent}
+.btn-ai{color:#fff;background:linear-gradient(120deg,var(--green-deep),var(--green-dark),var(--green));background-size:220% 220%;animation:gradientMove 6s infinite}
+.btn-ai:hover{transform:translateY(-2px)}
+.btn-green{color:#fff;background:var(--green-dark)}
+.btn-blue{color:#fff;background:var(--blue)}
+.btn-outline{color:var(--navy);background:#fff;border-color:var(--border)}
+.btn-outline:hover{border-color:var(--blue);color:var(--blue)}
+label{display:block;font-size:12px;font-weight:700;color:var(--navy);margin:14px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:9px;font-size:13px;outline:none;transition:.2s;background:#fff;color:var(--text)}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,112,255,.12)}
+.row3{display:grid;grid-template-columns:1fr;gap:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:18px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.stat .ico{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:16px;margin-bottom:12px}
+.i-green{background:#e8f8ef;color:var(--green-dark)}.i-blue{background:#eaf2ff;color:var(--blue)}.i-orange{background:#fff4e5;color:var(--warning)}.i-purple{background:#f2edff;color:var(--purple)}
+.stat h4{font-size:22px;color:var(--navy)}.stat p{font-size:11px;color:var(--muted);margin-top:3px}
+
+/* AI INSIGHT */
+.ai-insight{background:linear-gradient(120deg,#eaf2ff,#f5f3ff);border:1px solid #c7d7fe;border-radius:14px;padding:20px;margin-bottom:18px}
+.ai-insight h3{color:var(--blue);font-size:14px;margin-bottom:12px;display:flex;gap:8px;align-items:center}
+.ai-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.ai-item{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px}
+.ai-item h4{font-size:12.5px;color:var(--navy);margin-bottom:6px;display:flex;gap:7px;align-items:center}
+.ai-item p{font-size:12px;color:var(--muted);margin-bottom:10px}
+.ai-item .btn{min-height:32px;padding:0 12px;font-size:10px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;padding:11px;color:var(--muted);font-size:9.5px;text-transform:uppercase;border-bottom:1px solid var(--border)}
+td{padding:12px;border-bottom:1px solid #f0f2f5}
+tr:hover td{background:#f8fcfa}
+.pill{padding:5px 11px;border-radius:99px;font-size:9.5px;font-weight:700}
+.p-green{background:#eaf9ef;color:var(--success)}.p-blue{background:#eaf2ff;color:var(--blue)}.p-orange{background:#fff4e5;color:var(--warning)}
+.lang-tag{padding:4px 10px;border-radius:99px;font-size:9.5px;font-weight:700;background:#eaf2ff;color:var(--blue)}
+.actions{display:flex;gap:6px}
+.actions button{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--light);color:var(--muted);font-size:11px;transition:.2s}
+.actions button:hover{background:#eaf2ff;color:var(--blue)}
+.actions .del:hover{background:#fdecea;color:var(--danger)}
+.modal{display:none;position:fixed;inset:0;z-index:2000;background:rgba(16,24,40,.55);align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex;animation:popIn .3s ease}
+.modal-box{background:#fff;border-radius:16px;padding:26px;max-width:420px;width:100%;animation:popIn .3s ease}
+.modal-box h3{color:var(--navy);font-size:16px;margin-bottom:14px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+@media(min-width:900px){.row3{grid-template-columns:repeat(3,1fr)}.ai-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:899px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.main{width:100%;margin-left:0}.mobile-menu{display:grid;place-items:center}.content{padding:20px 16px}.stats{grid-template-columns:repeat(2,1fr)}}
+.overlay{position:fixed;z-index:999;inset:0;display:none;background:rgba(16,24,40,.55)}
+.overlay.show{display:block}
+
+.brand{display:block;margin:0 4px 26px;padding:4px 6px}
+.brand img{display:block;width:100%;height:auto}
+.avatar i{font-size:19px;line-height:1}
+
+/* ===== Profile dropdown ===== */
+.topbar{position:relative;z-index:50}
+.avatar{cursor:pointer;transition:.2s}
+.avatar:hover,.avatar[aria-expanded="true"]{box-shadow:0 0 0 3px rgba(41,112,255,.3)}
+.profile-wrap{position:relative}
+.profile-menu{position:absolute;top:calc(100% + 10px);right:0;width:230px;padding:8px;background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:0 18px 40px rgba(16,24,40,.14);opacity:0;visibility:hidden;transform:translateY(-6px);transition:.2s;z-index:1100}
+.profile-menu.show{opacity:1;visibility:visible;transform:none}
+.profile-head{display:flex;align-items:center;gap:10px;padding:10px 10px 12px;border-bottom:1px solid var(--border);margin-bottom:6px}
+.profile-head .mini{width:34px;height:34px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800;background:linear-gradient(135deg,var(--blue),var(--purple));overflow:hidden}
+.profile-head .mini img{width:100%;height:100%;object-fit:cover}
+.profile-head strong{display:block;color:var(--navy);font-size:12.5px}
+.profile-head span{color:var(--muted);font-size:10.5px}
+.menu-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px;color:var(--text);background:none;border:0;border-radius:9px;font-size:12px;font-weight:600;text-align:left;cursor:pointer;transition:.2s}
+.menu-item i{font-size:15px;color:var(--muted)}
+.menu-item:hover{background:var(--light);color:var(--navy)}
+.menu-item.logout,.menu-item.logout i{color:var(--danger)}
+.menu-item.logout:hover{background:#fef3f2}
+</style>
+<script src="js/api.js"></script>
+<script src="js/auth-guard.js"></script>
+</head>
+<body>
+
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="dashboard.html"><img src="logo-white.png" alt="Ventrix AI"></a>
+  <div class="menu-label">Main Menu</div>
+  <ul class="nav-list">
+    <li><a class="nav-link" href="dashboard.html"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a></li>
+    <li><a class="nav-link" href="inbox.html"><i class="bi bi-chat-left-text"></i> Inbox</a></li>
+    <li><a class="nav-link active" href="contacts.html"><i class="bi bi-people"></i> Contacts</a></li>
+    <li><a class="nav-link" href="bulk-messages.html"><i class="bi bi-send"></i> Bulk Messages</a></li>
+    <li><a class="nav-link" href="scheduler.html"><i class="bi bi-calendar3"></i> Scheduler</a></li>
+    <li><a class="nav-link" href="campaigns.html"><i class="bi bi-megaphone"></i> Campaigns</a></li>
+    <li><a class="nav-link" href="templates.html"><i class="bi bi-file-earmark-text"></i> Templates</a></li>
+    <li><a class="nav-link" href="ai-assistant.html"><i class="bi bi-stars"></i> AI Assistant</a></li>
+    <li><a class="nav-link" href="analytics.html"><i class="bi bi-bar-chart"></i> Analytics</a></li>
+  </ul>
+  <div class="menu-label">Account</div>
+  <ul class="nav-list">
+    <li><a class="nav-link" href="settings.html"><i class="bi bi-gear"></i> Settings</a></li>
+    <li><a class="nav-link" href="login.html"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+  </ul>
+  <div class="upgrade-card">
+    <h3>Growth Plan</h3>
+    <p>8,240 of 10,000 monthly messages used.</p>
+    <button class="upgrade-button">Upgrade Plan</button>
+  </div>
+</aside>
+
+<div class="overlay" id="overlay"></div>
+
+<main class="main">
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="mobile-menu" id="mobileMenuButton"><i class="bi bi-list"></i></button>
+    <div class="topbar-title"><h2>Contacts</h2><p>Manage contacts with AI-powered insights</p></div>
+  </div>
+  <div class="topbar-right">
+    <a href="dashboard.html" class="btn btn-outline"><i class="bi bi-arrow-left"></i> Back</a>
+    <div class="profile-wrap">
+  <button class="avatar" id="profileAvatar" title="Account" aria-haspopup="true" aria-expanded="false"><i class="bi bi-person-fill"></i></button>
+  <div class="profile-menu" id="profileMenu" role="menu">
+    <div class="profile-head">
+      <div class="mini" id="menuAvatar"><i class="bi bi-person-fill"></i></div>
+      <div><strong id="menuName">My Account</strong><span>Growth Plan</span></div>
+    </div>
+    <button class="menu-item" role="menuitem" onclick="location.href='settings.html'"><i class="bi bi-gear"></i> Settings</button>
+    <button class="menu-item logout" role="menuitem" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Logout</button>
+  </div>
+</div>
+  </div>
+</header>
+
+<section class="content">
+
+  <div class="stats">
+    <div class="stat"><div class="ico i-green"><i class="bi bi-people"></i></div><h4>2,540</h4><p>Total Contacts</p></div>
+    <div class="stat"><div class="ico i-blue"><i class="bi bi-person-plus"></i></div><h4>128</h4><p>New This Week</p></div>
+    <div class="stat"><div class="ico i-orange"><i class="bi bi-whatsapp"></i></div><h4>1,890</h4><p>WhatsApp Active</p></div>
+    <div class="stat"><div class="ico i-purple"><i class="bi bi-stars"></i></div><h4>86%</h4><p>AI Tag Accuracy</p></div>
+  </div>
+
+  <!-- AI INSIGHTS -->
+  <div class="ai-insight">
+    <h3><i class="bi bi-stars"></i> AI Contact Insights</h3>
+    <div class="ai-grid">
+      <div class="ai-item">
+        <h4><i class="bi bi-lightbulb" style="color:var(--warning)"></i> Best Time to Contact</h4>
+        <p>AI analysed reply patterns: contact Telugu customers between <strong>6–8 PM</strong> for the highest response rate.</p>
+        <button class="btn btn-blue" onclick="alert('AI best time applied to your contact list.')">Apply</button>
+      </div>
+      <div class="ai-item">
+        <h4><i class="bi bi-tags" style="color:var(--green-dark)"></i> AI Auto-Tagging</h4>
+        <p>AI can automatically tag contacts as Customer, Hot Lead, Interested, or Follow-up based on their chat history.</p>
+        <button class="btn btn-green" onclick="autoTag()">Auto-Tag All</button>
+      </div>
+      <div class="ai-item">
+        <h4><i class="bi bi-copy" style="color:var(--danger)"></i> AI Duplicate Detection</h4>
+        <p>AI found <strong>3 possible duplicate contacts</strong> with similar numbers. Review and merge them.</p>
+        <button class="btn btn-outline" onclick="alert('3 duplicates found. Review and merge in the table below.')">Review Duplicates</button>
+      </div>
+      <div class="ai-item">
+        <h4><i class="bi bi-chat-dots" style="color:var(--blue)"></i> AI Message Suggestion</h4>
+        <p>AI suggests sending a re-engagement message to <strong>214 inactive contacts</strong> who haven't replied in 30 days.</p>
+        <button class="btn btn-ai" onclick="location.href='bulk-messages.html'">Create Campaign</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h3>All Contacts</h3>
+        <div class="sub">Search, filter, and manage your contacts</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-blue" onclick="openAdd()"><i class="bi bi-person-plus"></i> Add Contact</button>
+        <button class="btn btn-outline" onclick="importContacts()"><i class="bi bi-upload"></i> Import Excel/CSV</button>
+        <button class="btn btn-outline" onclick="exportContacts()"><i class="bi bi-download"></i> Export</button>
+      </div>
+    </div>
+
+    <div class="row3">
+      <div><label>Search</label><input id="searchBox" placeholder="Search by name or number" oninput="filterTable()"></div>
+      <div><label>Language</label><select id="langFilter" onchange="filterTable()"><option value="all">All languages</option><option>Telugu</option><option>Hindi</option><option>English</option><option>Marathi</option><option>Gujarati</option><option>Tamil</option></select></div>
+      <div><label>Lead Status</label><select id="tagFilter" onchange="filterTable()"><option value="all">All statuses</option><option value="FRESH_LEAD">Fresh lead</option><option value="CUSTOMER">Customer</option><option value="HOT_LEAD">Hot Lead</option><option value="INTERESTED">Interested</option><option value="FOLLOW_UP">Follow-up</option></select></div>
+    </div>
+
+    <table style="margin-top:16px">
+      <thead><tr><th>Name</th><th>Phone</th><th>Language</th><th>Lead Status</th><th>Consent</th><th>Actions</th></tr></thead>
+      <tbody id="contactTable">
+  <tr>
+    <td colspan="5" style="text-align:center;padding:24px;">
+      Loading contacts...
+    </td>
+  </tr>
+</tbody>
+    </table>
+  </div>
+
+</section>
+</main>
+</div>
+
+<!-- ADD CONTACT MODAL -->
+<div class="modal" id="addModal">
+  <div class="modal-box">
+    <h3><i class="bi bi-person-plus" style="color:var(--green-dark)"></i> Add New Contact</h3>
+    <label>Name</label><input id="cName" placeholder="Enter name">
+    <label>WhatsApp Number</label><input id="cPhone" placeholder="+91 ">
+    <label>Language</label><select id="cLang"><option>Telugu</option><option>Hindi</option><option>English</option><option>Marathi</option><option>Gujarati</option><option>Tamil</option></select>
+    <label>Lead Status</label><select id="cTag"><option value="FRESH_LEAD">Fresh lead</option><option value="CUSTOMER">Customer</option><option value="HOT_LEAD">Hot Lead</option><option value="INTERESTED">Interested</option><option value="FOLLOW_UP">Follow-up</option></select>
+    <div class="modal-actions">
+      <button class="btn btn-green" onclick="saveContact()"><i class="bi bi-check2"></i> Save</button>
+      <button class="btn btn-outline" onclick="closeAdd()"><i class="bi bi-x"></i> Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+  // ===== Profile avatar and dropdown =====
+  function setAvatar(el, acc, initials) {
+    if (!el) return;
+
+    if (acc.photo) {
+      const img = new Image();
+      img.alt = acc.name || 'Profile';
+      img.onload = () => {
+        el.replaceChildren(img);
+      };
+      img.onerror = () => {
+        el.textContent = initials;
+      };
+      img.src = acc.photo;
+    } else {
+      el.textContent = initials;
+    }
+  }
+
+  function loadProfileAvatar() {
+    let acc = null;
+
+    try {
+      acc = JSON.parse(localStorage.getItem('selectedAccount'));
+    } catch (e) {}
+
+    if (!acc) return;
+
+    const initials =
+      (acc.name || '')
+        .split(' ')
+        .filter(Boolean)
+        .map(w => w[0])
+        .join('')
+        .slice(0, 2)
+        .toUpperCase() || 'VT';
+
+    const profileAvatar = document.getElementById('profileAvatar');
+    const menuName = document.getElementById('menuName');
+    const menuAvatar = document.getElementById('menuAvatar');
+
+    if (profileAvatar) profileAvatar.title = acc.name || 'Account';
+    if (menuName) menuName.textContent = acc.name || 'My Account';
+
+    setAvatar(profileAvatar, acc, initials);
+    setAvatar(menuAvatar, acc, initials);
+  }
+
+  loadProfileAvatar();
+
+  const profileBtn = document.getElementById('profileAvatar');
+  const profileMenu = document.getElementById('profileMenu');
+
+  function closeProfileMenu() {
+    if (!profileMenu || !profileBtn) return;
+    profileMenu.classList.remove('show');
+    profileBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  if (profileBtn && profileMenu) {
+    profileBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      const open = profileMenu.classList.toggle('show');
+      profileBtn.setAttribute('aria-expanded', String(open));
+    });
+
+    profileMenu.addEventListener('click', e => e.stopPropagation());
+    document.addEventListener('click', closeProfileMenu);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeProfileMenu();
+    });
+  }
+
+  // Use the server-backed logout function from auth-guard.js.
+  // Do not replace it with a local-only logout.
+
+  // ===== Mobile sidebar =====
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('overlay');
+  const mobileMenuButton = document.getElementById('mobileMenuButton');
+
+  if (mobileMenuButton && sidebar && overlay) {
+    mobileMenuButton.addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('show');
+    });
+
+    overlay.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('show');
+    });
+  }
+
+   // ===== Contacts API integration =====
+  let contacts = [];
+  let editingContactId = null;
+  let isSaving = false;
+
+  const table = document.getElementById('contactTable');
+  const modal = document.getElementById('addModal');
+  const nameInput = document.getElementById('cName');
+  const phoneInput = document.getElementById('cPhone');
+  const langInput = document.getElementById('cLang');
+  const saveButton = modal?.querySelector('.btn-green');
+  const COLS = 6;
+
+    const tagInput = document.getElementById('cTag');
+  const LEAD_LABELS = {
+    FRESH_LEAD: 'Fresh lead',
+    CUSTOMER: 'Customer',
+    HOT_LEAD: 'Hot Lead',
+    INTERESTED: 'Interested',
+    FOLLOW_UP: 'Follow-up'
+  };
+
+  function showMessage(message) {
+    alert(message);
+  }
+
+  function openAdd() {
+    editingContactId = null;
+    modal.querySelector('h3').innerHTML =
+      '<i class="bi bi-person-plus" style="color:var(--green-dark)"></i> Add New Contact';
+
+    nameInput.value = '';
+    phoneInput.value = '';
+    langInput.value = '';
+    tagInput.value = 'FRESH_LEAD'
+    modal.classList.add('show');
+    nameInput.focus();
+  }
+
+  function closeAdd() {
+    modal.classList.remove('show');
+    editingContactId = null;
+    isSaving = false;
+
+    if (saveButton) {
+      saveButton.disabled = false;
+      saveButton.innerHTML = '<i class="bi bi-check2"></i> Save';
+    }
+  }
+
+  function updateContactCount() {
+    const count = document.querySelector('.stats .stat h4');
+    if (count) count.textContent = contacts.length.toLocaleString();
+  }
+
+  function makeCell(text) {
+    const td = document.createElement('td');
+    td.textContent = text;
+    return td;
+  }
+
+  function messageRow(text) {
+    const row = document.createElement('tr');
+    const cell = makeCell(text);
+    cell.colSpan = COLS;
+    cell.style.textAlign = 'center';
+    cell.style.padding = '24px';
+    row.appendChild(cell);
+    return row;
+  }
+
+function renderContacts() {
+    table.replaceChildren();
+
+    if (contacts.length === 0) {
+      table.appendChild(messageRow('No contacts yet. Click "Add Contact" to create one.'));
+      updateContactCount();
+      filterTable();
+      return;
+    }
+
+    contacts.forEach(contact => {
+      const isOut = contact.consentStatus === 'OPTED_OUT';
+      const row = document.createElement('tr');
+      row.dataset.contactId = contact.id;
+      row.dataset.lang = contact.language || '';
+      row.dataset.tag = contact.leadStatus || 'FRESH_LEAD';
+      row.appendChild(makeCell(contact.name));
+      row.appendChild(makeCell(contact.phone));
+      row.appendChild(makeCell(contact.language || '—'));
+      row.appendChild(makeCell(LEAD_LABELS[contact.leadStatus] || 'Fresh lead'));
+      row.appendChild(makeCell(isOut ? 'Opted out' : 'Opted in'));
+
+      const actionsCell = document.createElement('td');
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+
+      const editButton = document.createElement('button');
+      editButton.type = 'button';
+      editButton.title = 'Edit contact';
+      editButton.setAttribute('aria-label', 'Edit ' + contact.name);
+      editButton.innerHTML = '<i class="bi bi-pencil"></i>';
+      editButton.addEventListener('click', () => editContact(contact.id));
+
+      const optButton = document.createElement('button');
+      optButton.type = 'button';
+      optButton.title = isOut ? 'Mark as opted in' : 'Mark as opted out';
+      optButton.setAttribute('aria-label', optButton.title);
+      optButton.innerHTML = isOut ? '<i class="bi bi-bell"></i>' : '<i class="bi bi-bell-slash"></i>';
+      optButton.addEventListener('click', () => toggleOptOut(contact.id, isOut));
+
+      const deleteButton = document.createElement('button');
+      deleteButton.type = 'button';
+      deleteButton.className = 'del';
+      deleteButton.title = 'Delete contact';
+      deleteButton.setAttribute('aria-label', 'Delete ' + contact.name);
+      deleteButton.innerHTML = '<i class="bi bi-trash"></i>';
+      deleteButton.addEventListener('click', () => deleteContact(contact.id));
+
+      actions.append(editButton, optButton, deleteButton);
+      actionsCell.appendChild(actions);
+      row.appendChild(actionsCell);
+      table.appendChild(row);
+    });
+
+    updateContactCount();
+    filterTable();
+  }
+
+  async function loadContacts() {
+    table.replaceChildren(messageRow('Loading contacts...'));
+
+    try {
+      const result = await api('/contacts?limit=100');
+      contacts = Array.isArray(result.contacts) ? result.contacts : [];
+      renderContacts();
+    } catch (error) {
+      table.replaceChildren(
+        messageRow(
+          error.status === 401
+            ? 'Please log in to view your contacts.'
+            : error.message || 'Unable to load contacts.'
+        )
+      );
+
+      if (error.status !== 401) {
+        console.error('Could not load contacts:', error);
+      }
+    }
+  }
+
+  async function saveContact() {
+    if (isSaving) return;
+
+    const name = nameInput.value.trim();
+    const phone = phoneInput.value.trim();
+    const language = langInput.value;
+    const leadStatus = tagInput.value;
+
+    if (!name || !phone) {
+      showMessage('Enter a contact name and phone number.');
+      return;
+    }
+
+    isSaving = true;
+
+    if (saveButton) {
+      saveButton.disabled = true;
+      saveButton.textContent = 'Saving...';
+    }
+
+    const wasEditing = Boolean(editingContactId);
+
+    try {
+      const body = { name, phone, leadStatus, ...(language ? { language } : {}) };
+
+      if (wasEditing) {
+        await api('/contacts/' + encodeURIComponent(editingContactId), {
+          method: 'PUT',
+          body
+        });
+      } else {
+        await api('/contacts', {
+          method: 'POST',
+          body
+        });
+      }
+
+      closeAdd();
+      await loadContacts();
+
+      showMessage(
+        wasEditing
+          ? 'Contact updated successfully.'
+          : 'Contact added successfully.'
+      );
+    } catch (error) {
+      showMessage(error.message || 'Could not save the contact.');
+    } finally {
+      isSaving = false;
+
+      if (saveButton) {
+        saveButton.disabled = false;
+        saveButton.innerHTML = '<i class="bi bi-check2"></i> Save';
+      }
+    }
+  }
+
+  function editContact(id) {
+    const contact = contacts.find(item => item.id === id);
+    if (!contact) return;
+
+    editingContactId = id;
+    nameInput.value = contact.name;
+    phoneInput.value = contact.phone;
+    langInput.value = contact.language || '';
+    tagInput.value = contact.leadStatus || 'FRESH_LEAD';
+
+    modal.querySelector('h3').innerHTML =
+      '<i class="bi bi-pencil" style="color:var(--green-dark)"></i> Edit Contact';
+
+    modal.classList.add('show');
+    nameInput.focus();
+  }
+
+  async function toggleOptOut(id, isOut) {
+  // isOut = true na ippo opted out, so opt-in call pannanum
+  const action = isOut ? 'opt-in' : 'opt-out';
+  try {
+    await api('/contacts/' + encodeURIComponent(id) + '/' + action, {
+      method: 'POST'
+    });
+    await loadContacts();
+  } catch (err) {
+    console.error(err);
+    alert(err.message || 'Could not update consent. Please try again.');
+  }
+}
+
+  async function deleteContact(id) {
+    const contact = contacts.find(item => item.id === id);
+    if (!contact) return;
+
+    if (!confirm('Delete contact "' + contact.name + '"? This cannot be undone.')) {
+      return;
+    }
+
+    try {
+      await api('/contacts/' + encodeURIComponent(id), {
+        method: 'DELETE'
+      });
+
+      await loadContacts();
+      showMessage('Contact deleted successfully.');
+    } catch (error) {
+      showMessage(error.message || 'Could not delete the contact.');
+    }
+  }
+
+  function filterTable() {
+    const search = document.getElementById('searchBox').value.trim().toLowerCase();
+    const lang = document.getElementById('langFilter').value;
+    const tag = document.getElementById('tagFilter').value;
+
+    document.querySelectorAll('#contactTable tr[data-contact-id]').forEach(row => {
+      const matchesSearch = row.textContent.toLowerCase().includes(search);
+      const matchesLanguage = lang === 'all' || row.dataset.lang === lang;
+      const matchesTag = tag === 'all' || row.dataset.tag === tag;
+
+      row.style.display =
+        matchesSearch && matchesLanguage && matchesTag ? '' : 'none';
+    });
+  }
+  function autoTag(){
+
+    const search = document.getElementById('searchBox').value.trim().toLowerCase();
+    const lang = document.getElementById('langFilter').value;
+    const tag = document.getElementById('tagFilter').value;
+
+    document.querySelectorAll('#contactTable tr[data-contact-id]').forEach(row => {
+      const matchesSearch = row.textContent.toLowerCase().includes(search);
+      const matchesLanguage = lang === 'all' || row.dataset.lang === lang;
+
+      // AI tags aren't stored in the database yet, so this filter does not hide contacts.
+      const matchesTag = tag === 'all';
+
+      row.style.display =
+        matchesSearch && matchesLanguage && matchesTag ? '' : 'none';
+    });
+  }
+
+  function autoTag() {
+    showMessage(
+      'AI auto-tagging is not connected yet. The current Contacts API stores name, phone and language only.'
+    );
+  }
+
+  function parseCsv(text) {
+    const rows = [];
+    let row = [], cell = '', quoted = false;
+    text = text.replace(/^\uFEFF/, '');
+
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+
+      if (quoted) {
+        if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+        else if (ch === '"') quoted = false;
+        else cell += ch;
+      } else if (ch === '"') {
+        quoted = true;
+      } else if (ch === ',') {
+        row.push(cell); cell = '';
+      } else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); cell = '';
+        if (row.some(c => c.trim() !== '')) rows.push(row);
+        row = [];
+      } else {
+        cell += ch;
+      }
+    }
+
+    row.push(cell);
+    if (row.some(c => c.trim() !== '')) rows.push(row);
+    return rows;
+  }
+
+  function importContacts() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.csv,text/csv';
+
+    input.addEventListener('change', async () => {
+      const file = input.files[0];
+      if (!file) return;
+
+      try {
+        const rows = parseCsv(await file.text());
+
+        if (rows.length < 2) {
+          return showMessage('The file needs a header row (name, phone) and at least one contact.');
+        }
+
+        const head = rows[0].map(h => h.trim().toLowerCase());
+        const nameIdx = head.findIndex(h => ['name', 'full name'].includes(h));
+        const phoneIdx = head.findIndex(h => ['phone', 'mobile', 'whatsapp', 'phone number'].includes(h));
+        const langIdx = head.findIndex(h => h === 'language');
+
+        if (nameIdx === -1 || phoneIdx === -1) {
+          return showMessage('The first row must have "name" and "phone" columns.');
+        }
+
+        const list = rows.slice(1).map(r => ({
+          name: r[nameIdx] || '',
+          phone: r[phoneIdx] || '',
+          language: langIdx === -1 ? '' : (r[langIdx] || '')
+        }));
+
+        if (!confirm(list.length + ' contacts found. Do all of them agree to receive your WhatsApp messages?')) return;
+
+        const result = await api('/contacts/import', {
+          method: 'POST',
+          body: { consentConfirmed: true, contacts: list }
+        });
+
+        await loadContacts();
+        showMessage(
+          'Imported: ' + result.imported +
+          '\nAlready existed: ' + result.alreadyExisted +
+          '\nSkipped: ' + result.invalid.length
+        );
+      } catch (error) {
+        showMessage(error.message || 'Import failed.');
+      }
+    });
+
+    input.click();
+  }
+
+  function exportContacts() {
+    if (!contacts.length) {
+      showMessage('There are no contacts to export.');
+      return;
+    }
+
+    const escapeCsv = value =>
+      '"' + String(value ?? '').replace(/"/g, '""') + '"';
+
+    const rows = [
+      ['Name', 'Phone', 'Language', 'Consent'],
+      ...contacts.map(c => [c.name, c.phone, c.language || '', c.consentStatus])
+    ];
+
+    const csv = rows.map(row => row.map(escapeCsv).join(',')).join('\r\n');
+    const blob = new Blob(['\uFEFF' + csv], {
+      type: 'text/csv;charset=utf-8;'
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'ventrix-contacts.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // Keep the existing HTML button handlers working.
+  window.openAdd = openAdd;
+  window.closeAdd = closeAdd;
+  window.saveContact = saveContact;
+  window.editContact = editContact;
+  window.deleteContact = deleteContact;
+  window.filterTable = filterTable;
+  window.autoTag = autoTag;
+  window.importContacts = importContacts;
+  window.exportContacts = exportContacts;
+
+  // Load contacts only after auth-guard confirms a valid session.
+  if (window.currentUser) {
+    loadContacts();
+  } else {
+    document.addEventListener('ventrix:ready', loadContacts, { once: true });
+  }
+</script>
+</body>
+</html>

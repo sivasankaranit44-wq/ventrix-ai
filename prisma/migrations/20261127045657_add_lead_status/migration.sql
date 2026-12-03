@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE `contact` ADD COLUMN `leadStatus` VARCHAR(191) NOT NULL DEFAULT 'FRESH_LEAD';
