@@ -1,7 +1,6 @@
-
-const nodemailer = require('nodemailer');
-const { Resend } = require('resend');
-const config = require('../config');
+const nodemailer = require("nodemailer");
+const { Resend } = require("resend");
+const config = require("../config");
 
 let transporter = null;
 let resend = null;
@@ -51,14 +50,14 @@ async function sendEmail({ to, subject, text, html }) {
   }
 
   if (config.isProd) {
-    throw new Error('No email provider is configured.');
+    throw new Error("No email provider is configured.");
   }
 
-  console.log('\n---------- EMAIL (development only; not sent) ----------');
+  console.log("\n---------- EMAIL (development only; not sent) ----------");
   console.log(`To: ${to}`);
   console.log(`Subject: ${subject}`);
-  console.log(text || html || '');
-  console.log('--------------------------------------------------------\n');
+  console.log(text || html || "");
+  console.log("--------------------------------------------------------\n");
 }
 
 module.exports = { sendEmail };

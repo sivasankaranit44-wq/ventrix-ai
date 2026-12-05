@@ -57,6 +57,7 @@ app.get("/api/v1/health", async (req, res, next) => {
 // Register API routes.
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/auth/phone", phoneRoutes);
+app.use('/api/v1/groups', require('./modules/groups/groups.routes'));
 app.use("/api/v1/contacts", contactRoutes);
 app.use("/api/v1/dashboard", dashboardRoutes);
 app.use("/api/v1/templates", templateRoutes);

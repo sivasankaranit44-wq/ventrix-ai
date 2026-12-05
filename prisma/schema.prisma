@@ -16,6 +16,7 @@ model Business {
 
   users         User[]
   contacts      Contact[]
+  groups        Group[]
   subscriptions Subscription[]
   templates     Template[]
   campaigns     Campaign[]
@@ -70,6 +71,8 @@ model Contact {
 
   businessId String
   business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  groupMemberships GroupMember[]
 
   @@unique([businessId, phone])
 }
@@ -174,4 +177,31 @@ model CampaignMessage {
   campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
 
   @@index([campaignId, status])
+}
+
+model Group {
+  id    String    @id @default(cuid())
+  name String
+  whatsappLink String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  businessId String
+  business Business @relation(fields:[businessId],references:[id],onDelete:Cascade)
+
+  members GroupMember[]
+  @@unique([businessId, name])
+  @@index([businessId])
+}
+
+model GroupMember {
+  groupId String
+  contactId String
+  addedAt DateTime @default(now())
+
+  group   Group   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  contact Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, contactId])
+  @@index([contactId])
 }
