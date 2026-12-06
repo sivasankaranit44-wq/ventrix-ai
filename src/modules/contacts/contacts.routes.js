@@ -24,11 +24,11 @@ const contactSchema = z.object({
 router.use(requireAuth);
 router.use(requireActive);
 
-// GET /api/v1/contacts?search=&language=&page=&limit=
+// GET /api/v1/contacts?search=&language=&leadStatus=&page=&limit=
 router.get('/', async (req, res) => {
   const search = String(req.query.search || '').trim();
   const language = String(req.query.language || '').trim();
-    const leadStatus = String(req.query.leadStatus || '').trim();
+  const leadStatus = String(req.query.leadStatus || '').trim();
   const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
   const limit = Math.min(
     100,
@@ -38,7 +38,7 @@ router.get('/', async (req, res) => {
   const where = {
     businessId: req.businessId,
     ...(LANGUAGES.includes(language) ? { language } : {}),
-        ...(LEAD_STATUSES.includes(leadStatus) ? { leadStatus } : {}),
+    ...(LEAD_STATUSES.includes(leadStatus) ? { leadStatus } : {}),
     ...(search
       ? {
           OR: [
@@ -137,51 +137,96 @@ router.patch('/:id/status', async (req, res) => {
   res.json({ success: true });
 });
 
-// POST /api/v1/contacts/import
-// Body: { consentConfirmed: true, contacts: [{ name, phone, language? }, ...] }
-const importSchema = z.object({
-  consentConfirmed: z.literal(true, {
-    error: 'Confirm that these contacts agreed to receive your WhatsApp messages.',
-  }),
+// ---------- Import (preview + confirm) ----------
+// Body: { contacts: [{ row?, name, phone, language? }, ...] }
+const importRowSchema = z.object({
+  row: z.any().optional(),
+  name: z.any(),
+  phone: z.any(),
+  language: z.any().optional(),
+});
+
+const previewSchema = z.object({
   contacts: z
-    .array(z.object({ name: z.any(), phone: z.any(), language: z.any().optional() }))
+    .array(importRowSchema)
     .min(1, 'No contacts to import.')
     .max(1000, 'Import up to 1000 contacts at a time.'),
 });
 
-router.post('/import', async (req, res) => {
-  const { contacts } = importSchema.parse(req.body);
+const importSchema = previewSchema.extend({
+  consentConfirmed: z.literal(true, {
+    error: 'Confirm that these contacts agreed to receive your WhatsApp messages.',
+  }),
+});
 
+// Shared by preview and import, so the saved result always matches the preview
+async function checkImportRows(businessId, rows) {
   const valid = [];
   const invalid = [];
   const seen = new Set();
 
-  contacts.forEach((row, i) => {
-    const name = String(row.name ?? '').trim().slice(0, 100);
-    const phone = normalizePhone(String(row.phone ?? ''));
-    const wanted = String(row.language ?? '').trim().toLowerCase();
+  rows.forEach((r, i) => {
+    const row = Number(r.row) || i + 2; // row 1 is the header
+    const name = String(r.name ?? '').trim().slice(0, 100);
+    const rawPhone = String(r.phone ?? '').trim();
+    const phone = normalizePhone(rawPhone);
+    const wanted = String(r.language ?? '').trim().toLowerCase();
     const language = LANGUAGES.find((l) => l.toLowerCase() === wanted) || null;
+    const bad = (reason) => invalid.push({ row, name, phone: rawPhone, reason });
 
-    if (!name) return invalid.push({ row: i + 1, reason: 'Name is missing.' });
-    if (!phone) return invalid.push({ row: i + 1, reason: 'Phone number is not valid.' });
-    if (seen.has(phone)) return invalid.push({ row: i + 1, reason: 'Duplicate in this file.' });
+    if (!name) return bad('Name is missing.');
+    if (!phone) return bad('Phone number is not valid.');
+    if (seen.has(phone)) return bad('Duplicate in this file.');
 
     seen.add(phone);
-    valid.push({ name, phone, language });
+    valid.push({ row, name, phone, language });
   });
 
-  const existing = await prisma.contact.findMany({
-    where: { businessId: req.businessId, phone: { in: valid.map((c) => c.phone) } },
-    select: { phone: true },
-  });
+  const existing = valid.length
+    ? await prisma.contact.findMany({
+        where: { businessId, phone: { in: valid.map((c) => c.phone) } },
+        select: { phone: true },
+      })
+    : [];
   const existingPhones = new Set(existing.map((c) => c.phone));
 
-  const fresh = valid.filter((c) => !existingPhones.has(c.phone));
+  return {
+    fresh: valid.filter((c) => !existingPhones.has(c.phone)),
+    alreadyExisting: valid.filter((c) => existingPhones.has(c.phone)),
+    invalid,
+  };
+}
+
+// POST /api/v1/contacts/import/preview  (nothing is saved)
+router.post('/import/preview', async (req, res) => {
+  const { contacts } = previewSchema.parse(req.body);
+  const { fresh, alreadyExisting, invalid } = await checkImportRows(req.businessId, contacts);
+
+  res.json({
+    success: true,
+    summary: {
+      total: contacts.length,
+      willImport: fresh.length,
+      alreadyExisted: alreadyExisting.length,
+      invalid: invalid.length,
+    },
+    fresh,
+    alreadyExisting,
+    invalid,
+  });
+});
+
+// POST /api/v1/contacts/import  (confirm: re-checks, then saves)
+router.post('/import', async (req, res) => {
+  const { contacts } = importSchema.parse(req.body);
+  const { fresh, alreadyExisting, invalid } = await checkImportRows(req.businessId, contacts);
 
   const created = fresh.length
     ? await prisma.contact.createMany({
-        data: fresh.map((c) => ({
-          ...c,
+        data: fresh.map(({ name, phone, language }) => ({
+          name,
+          phone,
+          language,
           businessId: req.businessId,
           consentSource: 'CSV_IMPORT',
           consentAt: new Date(),
@@ -193,7 +238,7 @@ router.post('/import', async (req, res) => {
   res.json({
     success: true,
     imported: created.count,
-    alreadyExisted: valid.length - fresh.length,
+    alreadyExisted: alreadyExisting.length,
     invalid,
   });
 });

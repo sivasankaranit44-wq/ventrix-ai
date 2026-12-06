@@ -5,6 +5,7 @@ const {requireAuth,requireActive} = require('../../middleware/auth')
 const{HttpError} = require('../../middleware/errors')
 const { whatsapp } = require('../../config')
 const { business } = require('../../lib/prisma')
+const {normalizePhone} = require('../../lib/phone')
 
 const router = express.Router()
 
@@ -187,4 +188,190 @@ router.delete('/:id', async (req, res) => {
   res.json({ success: true });
 });
 
+// ---------- Import Group List ----------
+// One row per member: group name + phone (+ name, needed only for numbers not in Contacts yet)
+const groupRowSchema = z.object({
+  row: z.any().optional(),
+  group: z.any(),
+  phone: z.any(),
+  name: z.any().optional(),
+});
+
+const groupImportSchema = z.object({
+  rows: z.array(groupRowSchema).min(1, 'No rows to import.').max(2000, 'Import up to 2000 rows at a time.'),
+});
+
+const groupConfirmSchema = groupImportSchema.extend({
+  consentConfirmed: z.literal(true, {
+    error: 'Confirm that these contacts agreed to receive your WhatsApp messages.',
+  }),
+});
+
+async function analyseGroupRows(businessId, rows) {
+  const invalid = [];
+  const clean = [];
+  const seen = new Set();
+
+  rows.forEach((r, i) => {
+    const row = Number(r.row) || i + 2;
+    const group = String(r.group ?? '').trim().slice(0, 100);
+    const rawPhone = String(r.phone ?? '').trim();
+    const phone = normalizePhone(rawPhone);
+    const name = String(r.name ?? '').trim().slice(0, 100);
+    const bad = (reason) => invalid.push({ row, group, phone: rawPhone, reason });
+
+    if (!group) return bad('Group name is missing.');
+    if (!phone) return bad('Phone number is not valid.');
+
+    const key = group.toLowerCase() + '|' + phone;
+    if (seen.has(key)) return bad('Duplicate in this file.');
+    seen.add(key);
+
+    clean.push({ row, group, phone, name });
+  });
+
+  const phones = [...new Set(clean.map((c) => c.phone))];
+  const [contacts, existingGroups] = await Promise.all([
+    phones.length
+      ? prisma.contact.findMany({
+          where: { businessId, phone: { in: phones } },
+          select: { id: true, phone: true },
+        })
+      : [],
+    prisma.group.findMany({ where: { businessId }, select: { id: true, name: true } }),
+  ]);
+
+  const contactIdByPhone = new Map(contacts.map((c) => [c.phone, c.id]));
+  const groupByLower = new Map(existingGroups.map((g) => [g.name.toLowerCase(), g]));
+
+  // first non-empty name given for each phone anywhere in the file
+  const nameByPhone = new Map();
+  clean.forEach((c) => {
+    if (c.name && !nameByPhone.has(c.phone)) nameByPhone.set(c.phone, c.name);
+  });
+
+  const byGroup = new Map();
+  const newContacts = new Map();
+
+  clean.forEach((c) => {
+    if (!contactIdByPhone.has(c.phone)) {
+      const name = nameByPhone.get(c.phone);
+      if (!name) {
+        invalid.push({
+          row: c.row,
+          group: c.group,
+          phone: c.phone,
+          reason: 'Not in your contacts and no name given.',
+        });
+        return;
+      }
+      newContacts.set(c.phone, name);
+    }
+
+    const key = c.group.toLowerCase();
+    if (!byGroup.has(key)) {
+      const existing = groupByLower.get(key);
+      byGroup.set(key, {
+        id: existing ? existing.id : null,
+        name: existing ? existing.name : c.group,
+        exists: Boolean(existing),
+        phones: new Set(),
+      });
+    }
+    byGroup.get(key).phones.add(c.phone);
+  });
+
+  invalid.sort((a, b) => a.row - b.row);
+  return { invalid, byGroup, newContacts };
+}
+
+// POST /api/v1/groups/import/preview  (nothing is saved)
+router.post('/import/preview', async (req, res) => {
+  const { rows } = groupImportSchema.parse(req.body);
+  const a = await analyseGroupRows(req.businessId, rows);
+
+  const groups = [...a.byGroup.values()].map((g) => ({
+    name: g.name,
+    exists: g.exists,
+    members: g.phones.size,
+    newContacts: [...g.phones].filter((p) => a.newContacts.has(p)).length,
+  }));
+
+  res.json({
+    success: true,
+    totals: {
+      rows: rows.length,
+      groups: groups.length,
+      members: groups.reduce((n, g) => n + g.members, 0),
+      newContacts: a.newContacts.size,
+      invalid: a.invalid.length,
+    },
+    groups,
+    invalid: a.invalid,
+  });
+});
+
+// POST /api/v1/groups/import  (confirm: re-checks, then saves everything together)
+router.post('/import', async (req, res) => {
+  const { rows } = groupConfirmSchema.parse(req.body);
+  const a = await analyseGroupRows(req.businessId, rows);
+
+  if (a.byGroup.size === 0) throw new HttpError(400, 'There is nothing valid to import.');
+
+  const result = await prisma.$transaction(
+    async (tx) => {
+      let contactsCreated = 0;
+      if (a.newContacts.size) {
+        const created = await tx.contact.createMany({
+          data: [...a.newContacts].map(([phone, name]) => ({
+            name,
+            phone,
+            businessId: req.businessId,
+            consentSource: 'GROUP_IMPORT',
+            consentAt: new Date(),
+          })),
+          skipDuplicates: true,
+        });
+        contactsCreated = created.count;
+      }
+
+      const allPhones = [...new Set([...a.byGroup.values()].flatMap((g) => [...g.phones]))];
+      const found = await tx.contact.findMany({
+        where: { businessId: req.businessId, phone: { in: allPhones } },
+        select: { id: true, phone: true },
+      });
+      const idByPhone = new Map(found.map((c) => [c.phone, c.id]));
+
+      let groupsCreated = 0;
+      let groupsUpdated = 0;
+      let membersAdded = 0;
+
+      for (const g of a.byGroup.values()) {
+        let groupId = g.id;
+        if (!groupId) {
+          const created = await tx.group.create({
+            data: { name: g.name, businessId: req.businessId },
+          });
+          groupId = created.id;
+          groupsCreated++;
+        } else {
+          groupsUpdated++;
+        }
+
+        const data = [...g.phones]
+          .map((p) => ({ groupId, contactId: idByPhone.get(p) }))
+          .filter((m) => m.contactId);
+
+        const added = await tx.groupMember.createMany({ data, skipDuplicates: true });
+        membersAdded += added.count;
+        await tx.group.update({ where: { id: groupId }, data: { updatedAt: new Date() } });
+      }
+
+      return { groupsCreated, groupsUpdated, membersAdded, contactsCreated };
+    },
+    { timeout: 30000 }
+  );
+
+  res.json({ success: true, ...result, invalid: a.invalid });
+});
 module.exports = router;

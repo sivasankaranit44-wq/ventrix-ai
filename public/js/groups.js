@@ -11,6 +11,7 @@
   // ---------- styles (uses the page's own colour variables) ----------
   const style = document.createElement('style');
   style.textContent = `
+    .g-head-actions{display:flex;flex-wrap:wrap;gap:8px}
     .gtabs{display:flex;gap:8px;margin:0 0 18px}
     .gtab{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 18px;border-radius:9px;font-size:12px;font-weight:800;color:var(--muted);background:#fff;border:1px solid var(--border);transition:.2s}
     .gtab:hover{color:var(--navy);border-color:var(--blue)}
@@ -144,7 +145,10 @@
             <h3>Groups</h3>
             <div class="sub">Ventrix audience lists. These are not live WhatsApp groups.</div>
           </div>
-          <button type="button" class="btn btn-blue g-head-btn" data-act="create"><i class="bi bi-plus-lg"></i> Create Group</button>
+           <div class="g-head-actions">
+            <button type="button" class="btn btn-outline g-head-btn" data-act="import"><i class="bi bi-upload"></i> Import Group List</button>
+            <button type="button" class="btn btn-blue g-head-btn" data-act="create"><i class="bi bi-plus-lg"></i> Create Group</button>
+          </div>
         </div>
         ${body}
       </div>`;
@@ -157,6 +161,7 @@
 
     if (act === 'create') return openModal(null);
     if (act === 'edit') return openModal(id);
+    if (act === 'import') return window.VentrixImport && window.VentrixImport.groupList(loadGroups);
 
     if (act === 'delete') {
       const g = groups.find((x) => x.id === id);
