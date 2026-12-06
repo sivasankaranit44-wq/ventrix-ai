@@ -770,16 +770,15 @@ function renderContacts() {
   window.importContacts = importContacts;
   window.exportContacts = exportContacts;
 
-  // Load contacts only after auth-guard confirms a valid session.
+    // Load contacts only after auth-guard confirms a valid session.
   if (window.currentUser) {
     loadContacts();
   } else {
     document.addEventListener('ventrix:ready', loadContacts, { once: true });
   }
 </script>
-</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="js/import.js"></script>
 <script src="js/groups.js"></script>
-</body>
-</html>
 </body>
 </html>
