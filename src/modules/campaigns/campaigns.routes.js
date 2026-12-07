@@ -12,7 +12,6 @@ const { sendNextBatch, BATCH_SIZE } = require('../../lib/campaign-sender');
 const router = express.Router();
 
 const MAX_CONTACTS = 1000;
-const BATCH_SIZE = 100; // 100 messages can be sent in a single click 
 
 const createSchema = z.object({
   name: z.string().trim().min(1, 'Campaign name is required.').max(100),
