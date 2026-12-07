@@ -62,6 +62,7 @@ app.use("/api/v1/contacts", contactRoutes);
 app.use("/api/v1/dashboard", dashboardRoutes);
 app.use("/api/v1/templates", templateRoutes);
 app.use("/api/v1/campaigns", campaignRoutes);
+app.use('/api/v1/audience',require('./modules/audience/audience.routes'))
 // Serve the existing website.
 app.use(express.static(path.join(__dirname, "../public")));
 
