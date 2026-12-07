@@ -1,7 +1,7 @@
 const express = require("express");
 const { z } = require("zod");
 const prisma = require("../../lib/prisma");
-const { HttpError } = require("../../middleware/errors"); // groups.routes.js la epdi irukko appdi
+const { HttpError } = require("../../middleware/errors");
 const { requireAuth } = require("../../middleware/auth");
 
 const router = express.Router();
@@ -15,12 +15,15 @@ const audienceSchema = z.object({
   groupId: z.union([z.string(), z.number()]).optional(),
 });
 
-async function resolveAudience(businessId, a) {
+// Campaign um preview um idhaye use pannum
+async function findAudienceContacts(businessId, a) {
   const where = { businessId };
+  let label = "All contacts";
 
   if (a.type === "LEAD_STATUS") {
     if (!a.leadStatus) throw new HttpError(400, "Choose a lead status.");
     where.leadStatus = a.leadStatus;
+    label = a.leadStatus;
   }
 
   if (a.type === "GROUP") {
@@ -29,6 +32,7 @@ async function resolveAudience(businessId, a) {
 
     const group = await prisma.group.findFirst({ where: { id: gid, businessId } });
     if (!group) throw new HttpError(404, "Group not found.");
+    label = group.name;
 
     const members = await prisma.groupMember.findMany({
       where: { groupId: gid },
@@ -39,12 +43,17 @@ async function resolveAudience(businessId, a) {
 
   const contacts = await prisma.contact.findMany({
     where,
+    orderBy: { createdAt: "asc" },
     select: { id: true, name: true, phone: true, language: true, consentStatus: true },
   });
 
+  return { contacts, label };
+}
+
+async function resolveAudience(businessId, a) {
+  const { contacts } = await findAudienceContacts(businessId, a);
   const sendable = contacts.filter((c) => c.consentStatus === "OPTED_IN");
-  const optedOut = contacts.length - sendable.length;
-  return { sendable, optedOut, total: contacts.length };
+  return { sendable, optedOut: contacts.length - sendable.length, total: contacts.length };
 }
 
 // POST /api/v1/audience/preview  (nothing is sent or saved)
@@ -63,3 +72,5 @@ router.post("/preview", async (req, res) => {
 
 module.exports = router;
 module.exports.resolveAudience = resolveAudience;
+module.exports.findAudienceContacts = findAudienceContacts;
+module.exports.audienceSchema = audienceSchema;

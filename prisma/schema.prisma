@@ -153,6 +153,7 @@ model Campaign {
   skippedCount    Int      @default(0)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+  audienceLabel   String?
 
   businessId String
   business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)

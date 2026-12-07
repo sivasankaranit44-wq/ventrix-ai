@@ -6,7 +6,7 @@ const whatsapp = require('../../lib/whatsapp');
 const LANGUAGES = require('../../lib/languages');
 const { requireAuth, requireActive } = require('../../middleware/auth');
 const { HttpError } = require('../../middleware/errors');
-
+const { findAudienceContacts, audienceSchema } = require('../audience/audience.routes');
 const router = express.Router();
 
 const MAX_CONTACTS = 1000;
@@ -17,6 +17,7 @@ const createSchema = z.object({
   templateName: z.string().trim().min(1, 'Choose a template.'),
   defaultLanguage: z.enum(LANGUAGES, { error: 'Choose a valid default language.' }),
   params: z.array(z.string().trim().max(200)).max(9).default([]),
+  audience: audienceSchema.default({ type: 'ALL' }),
 });
 
 function maxVariable(templates) {
@@ -94,11 +95,9 @@ router.post('/', async (req, res) => {
     );
   }
 
-  const contacts = await prisma.contact.findMany({
-    where: { businessId: req.businessId },
-    orderBy: { createdAt: 'asc' },
-    take: MAX_CONTACTS + 1,
-  });
+   const { contacts, label } = await findAudienceContacts(req.businessId, data.audience);
+
+  if (contacts.length === 0) throw new HttpError(400, 'No contacts in this audience.');
 
   if (contacts.length === 0) throw new HttpError(400, 'Add contacts first.');
   if (contacts.length > MAX_CONTACTS) {
@@ -130,6 +129,7 @@ router.post('/', async (req, res) => {
       templateName: data.templateName,
       defaultLanguage: data.defaultLanguage,
       params: data.params,
+      audienceLabel: label,
       totalCount: rows.length,
       skippedCount: rows.filter((r) => r.status === 'SKIPPED').length,
       businessId: req.businessId,
