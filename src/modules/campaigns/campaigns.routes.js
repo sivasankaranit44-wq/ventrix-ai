@@ -7,6 +7,8 @@ const LANGUAGES = require('../../lib/languages');
 const { requireAuth, requireActive } = require('../../middleware/auth');
 const { HttpError } = require('../../middleware/errors');
 const { findAudienceContacts, audienceSchema } = require('../audience/audience.routes');
+const { sendNextBatch, BATCH_SIZE } = require('../../lib/campaign-sender');
+
 const router = express.Router();
 
 const MAX_CONTACTS = 1000;
@@ -18,6 +20,7 @@ const createSchema = z.object({
   defaultLanguage: z.enum(LANGUAGES, { error: 'Choose a valid default language.' }),
   params: z.array(z.string().trim().max(200)).max(9).default([]),
   audience: audienceSchema.default({ type: 'ALL' }),
+    scheduledAt: z.coerce.date().optional(),
 });
 
 function maxVariable(templates) {
@@ -72,6 +75,19 @@ router.get('/:id', async (req, res) => {
 // POST /api/v1/campaigns   (builds the plan; nothing is sent yet)
 router.post('/', async (req, res) => {
   const data = createSchema.parse(req.body);
+
+    if (data.scheduledAt) {
+    if (!req.account.phoneVerified) {
+      throw new HttpError(403, 'Verify your WhatsApp number from the dashboard before scheduling campaigns.');
+    }
+    const t = data.scheduledAt.getTime();
+    if (Number.isNaN(t) || t < Date.now() + 60 * 1000) {
+      throw new HttpError(400, 'Choose a time at least 1 minute from now.');
+    }
+    if (t > Date.now() + 90 * 24 * 60 * 60 * 1000) {
+      throw new HttpError(400, 'You can schedule up to 90 days ahead.');
+    }
+  }
 
   const versions = await prisma.template.findMany({
     where: { businessId: req.businessId, name: data.templateName },
@@ -130,6 +146,8 @@ router.post('/', async (req, res) => {
       defaultLanguage: data.defaultLanguage,
       params: data.params,
       audienceLabel: label,
+            status: data.scheduledAt ? 'SCHEDULED' : 'DRAFT',
+      scheduledAt: data.scheduledAt ?? null,
       totalCount: rows.length,
       skippedCount: rows.filter((r) => r.status === 'SKIPPED').length,
       businessId: req.businessId,
@@ -141,132 +159,36 @@ router.post('/', async (req, res) => {
 });
 
 // POST /api/v1/campaigns/:id/send  (sends the next batch of up to 100)
+// POST /api/v1/campaigns/:id/send  (sends the next batch of up to 100)
 router.post('/:id/send', async (req, res) => {
-    if (!req.account.phoneVerified) {
+  if (!req.account.phoneVerified) {
     throw new HttpError(403, 'Verify your WhatsApp number from the dashboard before sending campaigns.');
   }
-  
+
   const campaign = await prisma.campaign.findFirst({
     where: { id: req.params.id, businessId: req.businessId },
   });
-
   if (!campaign) throw new HttpError(404, 'Campaign not found.');
 
-  // Only one request can claim the campaign, so a double click cannot send twice.
-  const claimed = await prisma.campaign.updateMany({
-    where: {
-      id: campaign.id,
-      businessId: req.businessId,
-      status: { in: ['DRAFT', 'PARTIAL'] },
-    },
-    data: { status: 'SENDING' },
-  });
-
-  if (claimed.count === 0) {
-    throw new HttpError(409, 'This campaign is already sending or fully sent.');
-  }
-
-  const pending = await prisma.campaignMessage.findMany({
-    where: { campaignId: campaign.id, status: 'PENDING' },
-    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-    take: BATCH_SIZE,
-  });
-
-  const templates = new Map(
-    (
-      await prisma.template.findMany({
-        where: {
-          businessId: req.businessId,
-          id: { in: pending.map((m) => m.templateId).filter(Boolean) },
-        },
-      })
-    ).map((t) => [t.id, t])
-  );
-
-  // People can opt out between clicks, so check again now.
-  const optedOut = new Set(
-    (
-      await prisma.contact.findMany({
-        where: {
-          businessId: req.businessId,
-          id: { in: pending.map((m) => m.contactId) },
-          consentStatus: 'OPTED_OUT',
-        },
-        select: { id: true },
-      })
-    ).map((c) => c.id)
-  );
-
-  const params = Array.isArray(campaign.params) ? campaign.params : [];
-  let sent = 0;
-  let remaining = 0;
-  let updated;
-
-  try {
-    for (const m of pending) {
-      if (optedOut.has(m.contactId)) {
-        await prisma.campaignMessage.update({
-          where: { id: m.id },
-          data: { status: 'SKIPPED', reason: 'Opted out before sending' },
-        });
-        continue;
-      }
-
-      try {
-        const template = templates.get(m.templateId);
-        if (!template) throw new Error('Template was deleted.');
-
-        const { messageId } = await whatsapp.sendTemplate({
-          to: m.phone,
-          templateName: template.name,
-          language: template.language,
-          text: renderBody(template.body, m.contactName, params),
-        });
-
-        await prisma.campaignMessage.update({
-          where: { id: m.id },
-          data: { status: 'SENT', providerMessageId: messageId, sentAt: new Date() },
-        });
-        sent += 1;
-      } catch (err) {
-        await prisma.campaignMessage.update({
-          where: { id: m.id },
-          data: { status: 'FAILED', reason: String(err.message).slice(0, 250) },
-        });
-      }
-    }
-  } finally {
-    // Always release the campaign, even if something crashed mid-batch.
-    const count = (status) =>
-      prisma.campaignMessage.count({ where: { campaignId: campaign.id, status } });
-
-    const [sentCount, failedCount, skippedCount, pendingCount] = await Promise.all([
-      count('SENT'),
-      count('FAILED'),
-      count('SKIPPED'),
-      count('PENDING'),
-    ]);
-
-    remaining = pendingCount;
-
-    updated = await prisma.campaign.update({
-      where: { id: campaign.id },
-      data: {
-        status: pendingCount > 0 ? 'PARTIAL' : 'COMPLETED',
-        sentCount,
-        failedCount,
-        skippedCount,
-      },
-    });
-  }
+  const r = await sendNextBatch(campaign);
 
   res.json({
     success: true,
-    campaign: updated,
-    sentThisClick: sent,
-    remaining,
+    campaign: r.campaign,
+    sentThisClick: r.sent,
+    remaining: r.remaining,
     batchSize: BATCH_SIZE,
   });
+});
+
+// POST /api/v1/campaigns/:id/cancel  (only scheduled campaigns)
+router.post('/:id/cancel', async (req, res) => {
+  const r = await prisma.campaign.updateMany({
+    where: { id: req.params.id, businessId: req.businessId, status: 'SCHEDULED' },
+    data: { status: 'CANCELLED' },
+  });
+  if (r.count === 0) throw new HttpError(409, 'Only scheduled campaigns can be cancelled.');
+  res.json({ success: true });
 });
 
 module.exports = router;

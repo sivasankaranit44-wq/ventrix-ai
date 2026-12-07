@@ -246,6 +246,7 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
           <option value="partial">In progress</option>
           <option value="sending">Sending</option>
           <option value="completed">Completed</option>
+          <option value="scheduled">Scheduled</option>
         </select>
         <button class="btn btn-outline" onclick="loadCampaigns()"><i class="bi bi-arrow-repeat"></i> Refresh</button>
       </div>
@@ -421,6 +422,8 @@ const STATUS_UI = {
   PARTIAL: { label: 'In progress', pill: 'p-orange' },
   SENDING: { label: 'Sending', pill: 'p-green' },
   COMPLETED: { label: 'Completed', pill: 'p-gray' },
+    SCHEDULED: { label: 'Scheduled', pill: 'p-blue' },
+  CANCELLED: { label: 'Cancelled', pill: 'p-gray' },
 };
 
 function renderCampaign(c) {
