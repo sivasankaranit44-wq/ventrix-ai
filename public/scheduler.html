@@ -205,9 +205,11 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
     </div>
     <div id="paramBox"></div>
     <div class="row">
-      <div><label for="schedDate">Date</label><input type="date" id="schedDate" onchange="buildCalendar()"></div>
-      <div><label for="schedTime">Time</label><input type="time" id="schedTime" value="18:00"></div>
+      <div><label for="schedDate">Date</label><input type="date" id="schedDate" onchange="buildCalendar();updateWhen()"></div>
+      <div><label for="schedTime">Time</label><input type="time" id="schedTime" value="18:00" oninput="updateWhen()" onchange="updateWhen()"></div>
     </div>
+        </div>
+    <div class="audience-note" id="whenNote" aria-live="polite"></div>
     <label>Quick time slots</label>
     <div class="slots" id="slotRow">
       <button type="button" onclick="setSlot(this,'09:00')">9:00 AM</button>
@@ -250,6 +252,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pad2 = (n) => String(n).padStart(2, '0');
 const dayKey = (d) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+const fmtWhen = (d) => d.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 
 // ===== Sidebar + profile =====
 const sidebar = $('sidebar'), overlay = $('overlay');
@@ -359,6 +362,19 @@ function setSlot(el, time) {
   document.querySelectorAll('#slotRow button').forEach((b) => b.classList.remove('active'));
   el.classList.add('active');
   $('schedTime').value = time;
+  updateWhen();
+}
+
+// Shows exactly when the campaign will go out, and keeps the quick slot buttons in sync
+function updateWhen() {
+  const d = $('schedDate').value, t = $('schedTime').value;
+  document.querySelectorAll('#slotRow button').forEach((b) => {
+    b.classList.toggle('active', (b.getAttribute('onclick') || '').indexOf("'" + t + "'") !== -1);
+  });
+  const w = new Date(d + 'T' + t);
+  $('whenNote').textContent = (d && t && !Number.isNaN(w.getTime()))
+    ? 'Will send on ' + fmtWhen(w)
+    : 'Choose a date and time.';
 }
 
 function changeMonth(dir) {
@@ -396,6 +412,7 @@ function buildCalendar() {
       if (key < today) return;
       $('schedDate').value = key;
       buildCalendar();
+      updateWhen();
     });
     cal.appendChild(el);
   }
@@ -420,6 +437,8 @@ async function createSchedule() {
     return alert('Choose a time at least 1 minute from now.');
   }
 
+  if (!confirm('Schedule "' + name + '" for ' + fmtWhen(when) + '?')) return;
+
   const label = '<i class="bi bi-calendar-check"></i> Schedule campaign';
   btn.disabled = true;
   btn.textContent = 'Scheduling...';
@@ -431,7 +450,7 @@ async function createSchedule() {
         audience: audienceFromSelect(), scheduledAt: when.toISOString(),
       },
     });
-    alert('Scheduled for ' + when.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }));
+    alert('Scheduled for ' + fmtWhen(when));
     $('campName').value = '';
     loadScheduled();
   } catch (err) {
@@ -473,11 +492,10 @@ async function loadScheduled() {
     }
     items.forEach((c) => {
       const ui = STATUS_UI[c.status] || { label: c.status, pill: 'p-gray' };
-      const when = new Date(c.scheduledAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
       const el = document.createElement('div');
       el.className = 'sched-item';
       el.innerHTML =
-        '<div class="sched-info"><strong>' + esc(c.name) + '</strong><span>' + esc(when) + ' · ' +
+        '<div class="sched-info"><strong>' + esc(c.name) + '</strong><span>' + esc(fmtWhen(new Date(c.scheduledAt))) + ' · ' +
         esc(c.templateName) + (c.audienceLabel ? ' · ' + esc(c.audienceLabel) : '') + ' · ' + c.totalCount + ' contacts</span></div>' +
         '<div class="sched-side"><span class="pill ' + ui.pill + '">' + ui.label + '</span></div>';
       if (c.status === 'SCHEDULED') {
@@ -508,6 +526,7 @@ async function cancelSched(id) {
 $('schedDate').value = dayKey(new Date());
 $('schedDate').min = dayKey(new Date());
 buildCalendar();
+updateWhen();
 loadAudienceOptions();
 loadTemplates();
 loadScheduled();

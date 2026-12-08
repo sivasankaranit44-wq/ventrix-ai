@@ -16,6 +16,7 @@ async function runCampaign(id) {
     let campaign = await prisma.campaign.findUnique({ where: { id } });
     while (campaign) {
       const r = await sendNextBatch(campaign);
+      console.log('Batch done:', id, 'sent', r.sent, 'remaining', r.remaining);
       if (r.remaining === 0) break;
       campaign = r.campaign;
     }
@@ -35,6 +36,7 @@ async function tick() {
       take: 5,
       select: { id: true },
     });
+    console.log(new Date().toLocaleTimeString(), '- scheduler tick, due:', due.length);
     for (const c of due) await runCampaign(c.id);
   } catch (err) {
     console.error('Scheduler tick failed:', err.message);
