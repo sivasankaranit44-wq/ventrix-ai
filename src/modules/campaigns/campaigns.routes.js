@@ -12,6 +12,14 @@ const { sendNextBatch, BATCH_SIZE } = require('../../lib/campaign-sender');
 const router = express.Router();
 
 const MAX_CONTACTS = 1000;
+function validTimeZone(tz) {
+  try{
+    new Intl.DateTimeFormat('en-US',{timeZone: tz})
+    return true;
+  } catch(e){
+    return false;
+  }
+}
 
 const createSchema = z.object({
   name: z.string().trim().min(1, 'Campaign name is required.').max(100),
@@ -19,7 +27,8 @@ const createSchema = z.object({
   defaultLanguage: z.enum(LANGUAGES, { error: 'Choose a valid default language.' }),
   params: z.array(z.string().trim().max(200)).max(9).default([]),
   audience: audienceSchema.default({ type: 'ALL' }),
-    scheduledAt: z.coerce.date().optional(),
+  scheduledAt: z.coerce.date().optional(),
+    timeZone: z.string().trim().max(64).optional(),
 });
 
 function maxVariable(templates) {
@@ -74,7 +83,9 @@ router.get('/:id', async (req, res) => {
 // POST /api/v1/campaigns   (builds the plan; nothing is sent yet)
 router.post('/', async (req, res) => {
   const data = createSchema.parse(req.body);
-
+  if(data.timeZone && !validTimeZone(data.timeZone)){
+    throw new HttpError(400, 'Choose a valid time zone!')
+  }
     if (data.scheduledAt) {
     if (!req.account.phoneVerified) {
       throw new HttpError(403, 'Verify your WhatsApp number from the dashboard before scheduling campaigns.');
@@ -147,6 +158,7 @@ router.post('/', async (req, res) => {
       audienceLabel: label,
             status: data.scheduledAt ? 'SCHEDULED' : 'DRAFT',
       scheduledAt: data.scheduledAt ?? null,
+      timeZone: data.scheduledAt ? data.timeZone ?? null: null,
       totalCount: rows.length,
       skippedCount: rows.filter((r) => r.status === 'SKIPPED').length,
       businessId: req.businessId,
@@ -188,6 +200,42 @@ router.post('/:id/cancel', async (req, res) => {
   });
   if (r.count === 0) throw new HttpError(409, 'Only scheduled campaigns can be cancelled.');
   res.json({ success: true });
+});
+
+const editSchema = z.object({
+  name: z.string().trim().min(1, 'Campaign name is required.').max(100).optional(),
+  scheduledAt: z.coerce.date().optional(),
+  timeZone: z.string().trim().max(64).optional(),
+});
+
+// PATCH /api/v1/campaigns/:id  (only scheduled campaigns: name, date/time, time zone)
+router.patch('/:id', async (req, res) => {
+  const data = editSchema.parse(req.body);
+
+  if (data.timeZone && !validTimeZone(data.timeZone)) {
+    throw new HttpError(400, 'Choose a valid time zone.');
+  }
+  if (data.scheduledAt) {
+    const t = data.scheduledAt.getTime();
+    if (Number.isNaN(t) || t < Date.now() + 60 * 1000) {
+      throw new HttpError(400, 'Choose a time at least 1 minute from now.');
+    }
+    if (t > Date.now() + 90 * 24 * 60 * 60 * 1000) {
+      throw new HttpError(400, 'You can schedule up to 90 days ahead.');
+    }
+  }
+
+  // status: 'SCHEDULED' in the where means a campaign that already started can never be changed
+  const r = await prisma.campaign.updateMany({
+    where: { id: req.params.id, businessId: req.businessId, status: 'SCHEDULED' },
+    data,
+  });
+  if (r.count === 0) throw new HttpError(409, 'Only scheduled campaigns can be edited.');
+
+  const campaign = await prisma.campaign.findFirst({
+    where: { id: req.params.id, businessId: req.businessId },
+  });
+  res.json({ success: true, campaign });
 });
 
 module.exports = router;

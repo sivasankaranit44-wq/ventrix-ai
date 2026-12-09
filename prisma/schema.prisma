@@ -155,7 +155,7 @@ model Campaign {
   updatedAt       DateTime @updatedAt
   audienceLabel   String?
   scheduledAt     DateTime?
-
+  timeZone        String?
   businessId String
   business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
