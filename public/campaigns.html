@@ -77,7 +77,6 @@ label{display:block;margin:14px 0 6px;color:var(--navy);font-size:12px;font-weig
 input,select{width:100%;padding:12px 14px;color:var(--text);background:#fff;border:1px solid var(--border);border-radius:9px;font-size:13px;outline:none;transition:.2s}
 input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,112,255,.12)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.audience-note{margin-top:10px;padding:10px 12px;color:var(--green-deep);background:#eaf9ef;border-radius:9px;font-size:12px;font-weight:600}
 
 /* ===== AI ===== */
 .ai-hero{margin-bottom:18px;padding:22px;color:#fff;background:linear-gradient(135deg,var(--green-deep),var(--green-dark));border-radius:14px}
@@ -142,6 +141,7 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
 </style>
 <script src="js/api.js"></script>
 <script src="js/auth-guard.js"></script>
+<script src="js/audience-picker.js"></script>
 </head>
 <body>
 <div class="app">
@@ -223,11 +223,12 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
     <div class="card-head">
       <div><h3><i class="bi bi-plus-circle" style="color:var(--green-dark)"></i> Create new campaign</h3><div class="sub">Choose an audience and template. The first 100 messages are sent right away.</div></div>
     </div>
-    <div class="row">
-      <div><label for="campName">Campaign name</label><input type="text" id="campName" maxlength="100" placeholder="Your campaign name"></div>
-      <div><label for="campAud">Audience</label><select id="campAud" onchange="previewAudience()"></select></div>
-    </div>
-    <div class="audience-note" id="audPreview" aria-live="polite">Checking audience...</div>
+
+    <label for="campName" style="margin-top:0">Campaign name</label>
+    <input type="text" id="campName" maxlength="100" placeholder="Your campaign name">
+
+    <div id="audiencePicker"></div>
+
     <div class="row">
       <div><label for="campTpl">Template</label><select id="campTpl" onchange="onTemplateChange()"></select></div>
       <div><label for="campLang">Default language</label><select id="campLang"></select></div>
@@ -319,41 +320,8 @@ function aiGenerate(btn) {
 }
 
 // ===== Create campaign =====
-const LEAD_LABELS = { FRESH_LEAD: 'Fresh leads', CUSTOMER: 'Customers', HOT_LEAD: 'Hot leads', INTERESTED: 'Interested', FOLLOW_UP: 'Follow up' };
 let templateVersions = [];
-
-function audienceFromSelect() {
-  const v = $('campAud').value;
-  if (v === 'ALL') return { type: 'ALL' };
-  if (v.indexOf('LEAD:') === 0) return { type: 'LEAD_STATUS', leadStatus: v.slice(5) };
-  return { type: 'GROUP', groupId: v.slice(6) };
-}
-
-async function loadAudienceOptions() {
-  let html = '<option value="ALL">All contacts</option><optgroup label="Lead status">' +
-    Object.entries(LEAD_LABELS).map(([k, l]) => '<option value="LEAD:' + k + '">' + l + '</option>').join('') + '</optgroup>';
-  try {
-    const g = await api('/groups');
-    if (g.groups.length) {
-      html += '<optgroup label="Groups">' +
-        g.groups.map((x) => '<option value="GROUP:' + esc(x.id) + '">' + esc(x.name) + '</option>').join('') + '</optgroup>';
-    }
-  } catch (e) {}
-  $('campAud').innerHTML = html;
-  previewAudience();
-}
-
-async function previewAudience() {
-  const box = $('audPreview');
-  box.textContent = 'Checking audience...';
-  try {
-    const r = await api('/audience/preview', { method: 'POST', body: audienceFromSelect() });
-    box.textContent = r.willReceive + ' contacts will receive this' +
-      (r.skippedOptOut ? ' · ' + r.skippedOptOut + ' opted out (skipped)' : '');
-  } catch (e) {
-    box.textContent = e.message || 'Could not check this audience.';
-  }
-}
+const picker = AudiencePicker.mount('audiencePicker');
 
 async function loadTemplates() {
   try { templateVersions = (await api('/templates')).templates || []; } catch (e) { templateVersions = []; }
@@ -381,6 +349,8 @@ async function createAndSend() {
   const templateName = $('campTpl').value;
   if (!name) return alert('Enter a campaign name.');
   if (!templateName) return alert('Choose a template.');
+  const audience = picker.getAudience();
+  if (!audience) return alert('Choose an audience with at least one contact.');
   const params = [...document.querySelectorAll('.campParam')].map((i) => i.value.trim());
   if (params.some((p) => !p)) return alert('Fill in all template values.');
 
@@ -392,7 +362,7 @@ async function createAndSend() {
   try {
     const r = await api('/campaigns', {
       method: 'POST',
-      body: { name, templateName, defaultLanguage: $('campLang').value, params, audience: audienceFromSelect() },
+      body: { name, templateName, defaultLanguage: $('campLang').value, params, audience },
     });
     campaign = r.campaign;
   } catch (err) {
@@ -411,6 +381,7 @@ async function createAndSend() {
   }
 
   $('campName').value = '';
+  picker.reset();
   btn.disabled = false;
   btn.innerHTML = label;
   loadCampaigns();
@@ -422,7 +393,7 @@ const STATUS_UI = {
   PARTIAL: { label: 'In progress', pill: 'p-orange' },
   SENDING: { label: 'Sending', pill: 'p-green' },
   COMPLETED: { label: 'Completed', pill: 'p-gray' },
-    SCHEDULED: { label: 'Scheduled', pill: 'p-blue' },
+  SCHEDULED: { label: 'Scheduled', pill: 'p-blue' },
   CANCELLED: { label: 'Cancelled', pill: 'p-gray' },
 };
 
@@ -495,7 +466,6 @@ function filterStatus() {
   });
 }
 
-loadAudienceOptions();
 loadTemplates();
 loadCampaigns();
 </script>
