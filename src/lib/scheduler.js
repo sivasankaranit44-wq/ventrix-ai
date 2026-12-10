@@ -2,12 +2,13 @@ const prisma = require('./prisma');
 const { sendNextBatch } = require('./campaign-sender');
 
 const TICK_MS = 60 * 1000;
+const STALE_MS = 15 * 60 * 1000;
 let running = false;
 
 async function runCampaign(id) {
-  // Claim it, so two ticks (or two servers) never send the same campaign
+  // Skip if it was cancelled or finished. sendNextBatch stops two callers sending together.
   const claimed = await prisma.campaign.updateMany({
-    where: { id, status: 'SCHEDULED' },
+    where: { id, status: { in: ['SCHEDULED', 'PARTIAL'] } },
     data: { status: 'PARTIAL' },
   });
   if (claimed.count === 0) return;
@@ -30,8 +31,20 @@ async function tick() {
   if (running) return;
   running = true;
   try {
+    // A campaign still SENDING after 15 minutes was interrupted, so release it
+    await prisma.campaign.updateMany({
+      where: { status: 'SENDING', updatedAt: { lt: new Date(Date.now() - STALE_MS) } },
+      data: { status: 'PARTIAL' },
+    });
+
     const due = await prisma.campaign.findMany({
-      where: { status: 'SCHEDULED', scheduledAt: { lte: new Date() } },
+      where: {
+        OR: [
+          { status: 'SCHEDULED', scheduledAt: { lte: new Date() } },
+          // half-sent scheduled campaigns; manual ones have no scheduledAt
+          { status: 'PARTIAL', scheduledAt: { not: null } },
+        ],
+      },
       orderBy: { scheduledAt: 'asc' },
       take: 5,
       select: { id: true },
