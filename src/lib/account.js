@@ -1,4 +1,3 @@
-
 const config = require('../config');
 const prisma = require('./prisma');
 
@@ -21,21 +20,12 @@ async function accountStatus(user) {
   const paid =
     config.dev.skipPayment || (await hasActivePlan(user.businessId));
 
-  // Email verification is mandatory, including during development.
-  const emailVerified = Boolean(user.emailVerifiedAt);
-
   const phoneVerified =
     config.dev.skipPhoneVerify || Boolean(user.phoneVerifiedAt);
 
-  let nextStep = 'dashboard';
+  const nextStep = paid ? 'dashboard' : 'payment';
 
-  if (!emailVerified) {
-    nextStep = 'verify-email';
-  } else if (!paid) {
-    nextStep = 'payment';
-  }
-
-  return { paid, emailVerified, phoneVerified, nextStep };
+  return { paid, phoneVerified, nextStep };
 }
 
 module.exports = { accountStatus };

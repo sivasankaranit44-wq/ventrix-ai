@@ -27,11 +27,12 @@ model User {
   fullName        String
   email           String    @unique
   phone           String    @unique
-  passwordHash    String
+  passwordHash    String?
   role            String    @default("OWNER")
   avatarUrl       String?
   emailVerifiedAt DateTime?
   phoneVerifiedAt DateTime?
+
   createdAt       DateTime  @default(now())
 
   phoneVerification PhoneVerification?
