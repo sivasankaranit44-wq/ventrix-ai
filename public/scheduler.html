@@ -252,6 +252,7 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const pad2 = (n) => String(n).padStart(2, '0');
 const dayKey = (d) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
 const fmtWhen = (d) => d.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 // ===== Sidebar + profile =====
 const sidebar = $('sidebar'), overlay = $('overlay');
@@ -372,7 +373,7 @@ function updateWhen() {
   });
   const w = new Date(d + 'T' + t);
   $('whenNote').textContent = (d && t && !Number.isNaN(w.getTime()))
-    ? 'Will send on ' + fmtWhen(w)
+    ? 'Will send on ' + fmtWhen(w) + ' (' + TZ + ')'
     : 'Choose a date and time.';
 }
 
@@ -436,7 +437,15 @@ async function createSchedule() {
     return alert('Choose a time at least 1 minute from now.');
   }
 
-  if (!confirm('Schedule "' + name + '" for ' + fmtWhen(when) + '?')) return;
+ const review = [
+  'Please review:',
+  'Campaign: ' + name,
+  'Audience: ' + $('campAud').selectedOptions[0].text,
+  $('audPreview').textContent,
+  'Template: ' + templateName + ' (' + $('campLang').value + ')',
+  'Send on: ' + fmtWhen(when) + ' (' + TZ + ')',
+].join('\n');
+if (!confirm(review)) return;
 
   const label = '<i class="bi bi-calendar-check"></i> Schedule campaign';
   btn.disabled = true;
@@ -446,7 +455,7 @@ async function createSchedule() {
       method: 'POST',
       body: {
         name, templateName, defaultLanguage: $('campLang').value, params,
-        audience: audienceFromSelect(), scheduledAt: when.toISOString(),
+        audience: audienceFromSelect(), scheduledAt: when.toISOString(), timeZone: TZ
       },
     });
     alert('Scheduled for ' + fmtWhen(when));
@@ -498,6 +507,12 @@ async function loadScheduled() {
         esc(c.templateName) + (c.audienceLabel ? ' · ' + esc(c.audienceLabel) : '') + ' · ' + c.totalCount + ' contacts</span></div>' +
         '<div class="sched-side"><span class="pill ' + ui.pill + '">' + ui.label + '</span></div>';
       if (c.status === 'SCHEDULED') {
+        const e = document.createElement('button');
+e.className = 'btn btn-outline';
+e.textContent = 'Edit';
+e.style.cssText = 'min-height:34px;padding:0 12px; font-size:10px';
+e.addEventListener('click', () => editSched(c, el));
+el.querySelector('.sched-side').appendChild(e);
         const b = document.createElement('button');
         b.className = 'btn btn-danger';
         b.style.cssText = 'min-height:34px;padding:0 12px;font-size:10px';
@@ -510,6 +525,31 @@ async function loadScheduled() {
   } catch (err) {
     list.innerHTML = '<div class="empty">Could not load schedules: ' + esc(err.message || 'error') + '</div>';
   }
+}
+function editSched(c, el) {
+  const d = new Date(c.scheduledAt);
+  const old = dayKey(d) + 'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  el.innerHTML = '<input type="text" class="eName" maxlength="100" aria-label="Campaign name">' +
+    '<input type="datetime-local" class="eWhen" aria-label="Date and time">' +
+    '<button class="btn btn-green eSave">Save</button><button class="btn btn-outline eClose">Close</button>';
+  el.querySelector('.eName').value = c.name;
+  el.querySelector('.eWhen').value = old;
+  el.querySelector('.eClose').onclick = loadScheduled;
+  el.querySelector('.eSave').onclick = async () => {
+    const body = { name: el.querySelector('.eName').value.trim() };
+    const val = el.querySelector('.eWhen').value;
+    if (!body.name || !val) return alert('Enter name, date and time.');
+    if (val !== old) {
+      body.scheduledAt = new Date(val).toISOString();
+      body.timeZone = TZ;
+    }
+    try {
+      await api('/campaigns/' + encodeURIComponent(c.id), { method: 'PATCH', body });
+      loadScheduled();
+    } catch (err) {
+      alert(err.message || 'Could not save.');
+    }
+  };
 }
 
 async function cancelSched(id) {

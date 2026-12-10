@@ -123,7 +123,7 @@ router.post('/', async (req, res) => {
 
    const { contacts, label } = await findAudienceContacts(req.businessId, data.audience);
 
-  if (contacts.length === 0) throw new HttpError(400, 'No contacts in this audience.');
+  if (contacts.length === 0) throw new HttpError(400, 'Add Contacts first!.');
 
   if (contacts.length === 0) throw new HttpError(400, 'Add contacts first.');
   if (contacts.length > MAX_CONTACTS) {
