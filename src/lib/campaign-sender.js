@@ -39,11 +39,11 @@ async function sendNextBatch(campaign) {
     ).map((t) => [t.id, t])
   );
 
-  // People can opt out between clicks, so check again now.
-  const optedOut = new Set(
+   // Contacts can opt out or be deleted after the campaign is created, so check again now.
+  const allowed = new Set(
     (
       await prisma.contact.findMany({
-        where: { businessId, id: { in: pending.map((m) => m.contactId) }, consentStatus: 'OPTED_OUT' },
+        where: { businessId, id: { in: pending.map((m) => m.contactId) }, consentStatus: 'OPTED_IN' },
         select: { id: true },
       })
     ).map((c) => c.id)
@@ -56,10 +56,10 @@ async function sendNextBatch(campaign) {
 
   try {
     for (const m of pending) {
-      if (optedOut.has(m.contactId)) {
+            if (!allowed.has(m.contactId)) {
         await prisma.campaignMessage.update({
           where: { id: m.id },
-          data: { status: 'SKIPPED', reason: 'Opted out before sending' },
+          data: { status: 'SKIPPED', reason: 'Opted out or deleted before sending' },
         });
         continue;
       }
