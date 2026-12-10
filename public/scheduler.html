@@ -135,6 +135,7 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
 </style>
 <script src="js/api.js"></script>
 <script src="js/auth-guard.js"></script>
+<script src="js/audience-picker.js"></script>
 </head>
 <body>
 <div class="app">
@@ -194,11 +195,9 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
     <div class="card-head">
       <div><h3><i class="bi bi-calendar-plus" style="color:var(--green-dark)"></i> Schedule a campaign</h3><div class="sub">Pick audience, template, date and time. Times use your device time zone.</div></div>
     </div>
-    <div class="row">
-      <div><label for="campName">Campaign name</label><input type="text" id="campName" maxlength="100" placeholder="Your campaign name"></div>
-      <div><label for="campAud">Audience</label><select id="campAud" onchange="previewAudience()"></select></div>
-    </div>
-    <div class="audience-note" id="audPreview" aria-live="polite">Checking audience...</div>
+    <label for="campName">Campaign name</label>
+    <input type="text" id="campName" maxlength="100" placeholder="Your campaign name">
+    <div id="audiencePicker"></div>
     <div class="row">
       <div><label for="campTpl">Template</label><select id="campTpl" onchange="onTemplateChange()"></select></div>
       <div><label for="campLang">Default language</label><select id="campLang"></select></div>
@@ -299,41 +298,8 @@ function logout() {
 }
 
 // ===== Audience + template =====
-const LEAD_LABELS = { FRESH_LEAD: 'Fresh leads', CUSTOMER: 'Customers', HOT_LEAD: 'Hot leads', INTERESTED: 'Interested', FOLLOW_UP: 'Follow up' };
 let templateVersions = [];
-
-function audienceFromSelect() {
-  const v = $('campAud').value;
-  if (v === 'ALL') return { type: 'ALL' };
-  if (v.indexOf('LEAD:') === 0) return { type: 'LEAD_STATUS', leadStatus: v.slice(5) };
-  return { type: 'GROUP', groupId: v.slice(6) };
-}
-
-async function loadAudienceOptions() {
-  let html = '<option value="ALL">All contacts</option><optgroup label="Lead status">' +
-    Object.entries(LEAD_LABELS).map(([k, l]) => '<option value="LEAD:' + k + '">' + l + '</option>').join('') + '</optgroup>';
-  try {
-    const g = await api('/groups');
-    if (g.groups.length) {
-      html += '<optgroup label="Groups">' +
-        g.groups.map((x) => '<option value="GROUP:' + esc(x.id) + '">' + esc(x.name) + '</option>').join('') + '</optgroup>';
-    }
-  } catch (e) {}
-  $('campAud').innerHTML = html;
-  previewAudience();
-}
-
-async function previewAudience() {
-  const box = $('audPreview');
-  box.textContent = 'Checking audience...';
-  try {
-    const r = await api('/audience/preview', { method: 'POST', body: audienceFromSelect() });
-    box.textContent = r.willReceive + ' contacts will receive this' +
-      (r.skippedOptOut ? ' · ' + r.skippedOptOut + ' opted out (skipped)' : '');
-  } catch (e) {
-    box.textContent = e.message || 'Could not check this audience.';
-  }
-}
+const picker = AudiencePicker.mount('audiencePicker');
 
 async function loadTemplates() {
   try { templateVersions = (await api('/templates')).templates || []; } catch (e) { templateVersions = []; }
@@ -437,15 +403,23 @@ async function createSchedule() {
     return alert('Choose a time at least 1 minute from now.');
   }
 
- const review = [
-  'Please review:',
-  'Campaign: ' + name,
-  'Audience: ' + $('campAud').selectedOptions[0].text,
-  $('audPreview').textContent,
-  'Template: ' + templateName + ' (' + $('campLang').value + ')',
-  'Send on: ' + fmtWhen(when) + ' (' + TZ + ')',
-].join('\n');
-if (!confirm(review)) return;
+ const audience = picker.getAudience();
+  if (!audience) return alert('Choose an audience with at least one contact.');
+  let preview;
+  try {
+    preview = await api('/audience/preview', { method: 'POST', body: audience });
+  } catch (err) {
+    return alert(err.message || 'Could not check this audience.');
+  }
+  const review = [
+    'Please review:',
+    'Campaign: ' + name,
+    preview.willReceive + ' contacts will receive this',
+    'Opted out (skipped): ' + (preview.skippedOptOut || 0),
+    'Template: ' + templateName + ' (' + $('campLang').value + ')',
+    'Send on: ' + fmtWhen(when) + ' (' + TZ + ')',
+  ].join('\n');
+  if (!confirm(review)) return;
 
   const label = '<i class="bi bi-calendar-check"></i> Schedule campaign';
   btn.disabled = true;
@@ -455,11 +429,12 @@ if (!confirm(review)) return;
       method: 'POST',
       body: {
         name, templateName, defaultLanguage: $('campLang').value, params,
-        audience: audienceFromSelect(), scheduledAt: when.toISOString(), timeZone: TZ
+        audience, scheduledAt: when.toISOString(), timeZone: TZ
       },
     });
     alert('Scheduled for ' + fmtWhen(when));
     $('campName').value = '';
+    picker.reset();
     loadScheduled();
   } catch (err) {
     alert(err.message || 'Could not schedule the campaign.');
@@ -566,7 +541,6 @@ $('schedDate').value = dayKey(new Date());
 $('schedDate').min = dayKey(new Date());
 buildCalendar();
 updateWhen();
-loadAudienceOptions();
 loadTemplates();
 loadScheduled();
 </script>
