@@ -17,7 +17,38 @@ router.get('/messages', async (req, res) => {
   });
   res.json({ success: true, messages: messages.reverse() });
 });
+router.get('/auto-reply', async (req, res) => {
+  const b = await prisma.business.findUnique({ where: { id: req.businessId } });
+  res.json({ success: true, enabled: b.autoReplyEnabled, text: b.autoReplyText || '' });
+});
 
+router.get('/contacts', async (req, res) => {
+  const contacts = await prisma.contact.findMany({
+    where: { businessId: req.businessId },
+    select: { name: true, phone: true },
+  });
+  res.json({ success: true, contacts });
+});
+
+router.post('/send', async (req, res) => {
+  const { phone, text } = z.object({
+    phone: z.string().min(8).max(20),
+    text: z.string().trim().min(1).max(1000),
+  }).parse(req.body);
+  const businessId = req.businessId;
+
+  // free text is allowed only within 24 hours of the customer's last message
+  const recent = await prisma.message.findFirst({
+    where: { businessId, phone, direction: 'IN', createdAt: { gt: new Date(Date.now() - 86400000) } },
+  });
+  if (!recent) throw new HttpError(409, '24 hour reply window is closed. Use a template campaign.');
+
+  const sent = await whatsapp.sendText({ to: phone, text });
+  await prisma.message.create({
+    data: { businessId, phone, text, direction: 'OUT', providerMessageId: sent.messageId },
+  });
+  res.json({ success: true });
+});
 router.put('/auto-reply', async (req, res) => {
   const data = z.object({
     enabled: z.boolean(),
