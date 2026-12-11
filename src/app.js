@@ -59,7 +59,7 @@ app.use("/api/v1/templates", templateRoutes);
 app.use("/api/v1/campaigns", campaignRoutes);
 app.use("/api/v1/audience", audienceRoutes);
 app.use("/api/v1/ai", aiRoutes);
-
+app.use("/api/v1/inbox", require("./modules/inbox/inbox.routes"));
 // Serve the existing website.
 app.use(express.static(path.join(__dirname, "../public")));
 

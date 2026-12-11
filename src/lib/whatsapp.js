@@ -14,4 +14,12 @@ async function sendTemplate({to, templateName, language, text}){
     }
     throw new Error('Real WhatsApp Provider is not connected yet')
 }
-module.exports = {sendTemplate}
+async function sendText({ to, text }) {
+  if (config.whatsapp.provider === 'mock') {
+    console.log(`[MOCK WHATSAPP] ${to} reply: ${text}`);
+    return { messageId: 'mock_' + crypto.randomUUID() };
+  }
+  throw new Error('Real WhatsApp Provider is not connected yet');
+}
+
+module.exports = { sendTemplate, sendText };
