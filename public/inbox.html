@@ -4,51 +4,99 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inbox — Ventrix AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:Inter,system-ui,sans-serif;background:#f5f7fa;color:#344054;font-size:13px}
-nav{display:flex;flex-wrap:wrap;gap:16px;padding:14px 20px;background:#172b4d}
-nav a{color:#cbd5e1;text-decoration:none}nav a.on{color:#25d366;font-weight:700}
-main{padding:20px;display:grid;gap:14px}
-.card{background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:14px}
-.grid{display:grid;gap:14px}@media(min-width:800px){.grid{grid-template-columns:300px 1fr}}
+body{font-family:Inter,sans-serif;background:#f5f7fa;color:#344054;font-size:13px}
+a{text-decoration:none;color:inherit}
+.sidebar{position:fixed;z-index:100;top:0;left:0;width:265px;height:100vh;overflow-y:auto;padding:23px 16px;background:linear-gradient(180deg,#101828,#172b4d);color:#98a2b3;transition:.3s}
+.brand img{width:100%;margin-bottom:20px}
+.label{padding:14px 11px 9px;color:#667085;font-size:9px;font-weight:800;text-transform:uppercase}
+.sidebar nav a{display:flex;gap:12px;padding:12px;border-radius:10px;font-size:12px}
+.sidebar nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.sidebar nav a.on{color:#fff;background:linear-gradient(135deg,#075e54,#128c7e);font-weight:700}
+.main{margin-left:265px}
+header{display:flex;align-items:center;gap:12px;padding:15px 32px;background:#fff;border-bottom:1px solid #e4e7ec}
+header h2{color:#172b4d;font-size:20px}header p{color:#667085;font-size:11px}
+#menuBtn{display:none}
+.content{padding:24px 32px;display:grid;gap:14px}
+.card{background:#fff;border:1px solid #e4e7ec;border-radius:16px;padding:16px;min-width:0}
+.grid{display:grid;gap:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 input[type=text]{flex:1;min-width:180px;padding:10px;border:1px solid #e4e7ec;border-radius:8px}
 button{padding:10px 14px;border:0;border-radius:8px;background:#128c7e;color:#fff;cursor:pointer}
-.conv{padding:10px;border-bottom:1px solid #eee;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.conv{padding:10px;border-bottom:1px solid #eee;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:700}
+.conv div{font-weight:400;overflow:hidden;text-overflow:ellipsis}
 .conv.on{background:#e8f8ef}
 #chat{height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px;background:#e5ddd5;border-radius:8px;margin:10px 0}
 .msg{max-width:75%;padding:9px 12px;border-radius:10px;background:#fff;white-space:pre-wrap;align-self:flex-start}
 .msg.OUT{align-self:flex-end;background:#dcf8c6}
 small{display:block;color:#667085;font-size:10px}
+@media(min-width:1000px){.grid{grid-template-columns:300px minmax(0,1fr)}}
+@media(max-width:899px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:none}.main{margin-left:0}#menuBtn{display:block}.content{padding:16px}header{padding:12px 16px}}
 </style>
 <script src="js/api.js"></script>
 <script src="js/auth-guard.js"></script>
 </head>
 <body>
-<nav>
-  <a href="dashboard.html">Dashboard</a><a class="on" href="inbox.html">Inbox</a><a href="contacts.html">Contacts</a>
-  <a href="bulk-messages.html">Bulk Messages</a><a href="scheduler.html">Scheduler</a><a href="campaigns.html">Campaigns</a>
-  <a href="templates.html">Templates</a><a href="ai-assistant.html">AI Assistant</a><a href="analytics.html">Analytics</a><a href="settings.html">Settings</a>
-</nav>
-<main>
-  <div class="card row">
-    <label><input type="checkbox" id="autoOn"> Auto-reply</label>
-    <input type="text" id="autoText" maxlength="1000" placeholder="Auto-reply message">
-    <button id="autoSave">Save</button><span id="note"></span>
-  </div>
-  <div class="grid">
-    <div class="card" id="list"></div>
-    <div class="card">
-      <strong id="title">Select a conversation</strong>
-      <div id="chat"></div>
-      <div class="row"><input type="text" id="input" placeholder="Type a message..."><button id="send">Send</button></div>
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="dashboard.html"><img src="logo-white.png" alt="Ventrix AI"></a>
+  <div class="label">Main Menu</div>
+  <nav>
+    <a href="dashboard.html"><i class="bi bi-grid-1x2-fill"></i>Dashboard</a>
+    <a class="on" href="inbox.html"><i class="bi bi-chat-left-text"></i>Inbox</a>
+    <a href="contacts.html"><i class="bi bi-people"></i>Contacts</a>
+    <a href="bulk-messages.html"><i class="bi bi-send"></i>Bulk Messages</a>
+    <a href="scheduler.html"><i class="bi bi-calendar3"></i>Scheduler</a>
+    <a href="campaigns.html"><i class="bi bi-megaphone"></i>Campaigns</a>
+    <a href="templates.html"><i class="bi bi-file-earmark-text"></i>Templates</a>
+    <a href="ai-assistant.html"><i class="bi bi-stars"></i>AI Assistant</a>
+    <a href="analytics.html"><i class="bi bi-bar-chart"></i>Analytics</a>
+  </nav>
+  <div class="label">Account</div>
+  <nav>
+    <a href="settings.html"><i class="bi bi-gear"></i>Settings</a>
+    <a href="#" id="logout"><i class="bi bi-box-arrow-right"></i>Logout</a>
+  </nav>
+</aside>
+
+<main class="main">
+  <header>
+    <button id="menuBtn"><i class="bi bi-list"></i></button>
+    <div><h2>Inbox</h2><p>Customer conversations and auto-reply</p></div>
+  </header>
+  <div class="content">
+    <div class="card row">
+      <label><input type="checkbox" id="autoOn"> Auto-reply</label>
+      <input type="text" id="autoText" maxlength="1000" placeholder="Auto-reply message">
+      <button id="autoSave">Save</button><span id="note"></span>
+    </div>
+    <div class="grid">
+      <div class="card" id="list"></div>
+      <div class="card">
+        <strong id="title">Select a conversation</strong>
+        <div id="chat"></div>
+        <div class="row"><input type="text" id="input" placeholder="Type a message..."><button id="send">Send</button></div>
+      </div>
     </div>
   </div>
 </main>
+
 <script>
 const $ = (id) => document.getElementById(id);
 let messages = [], names = {}, current = null;
+
+$('menuBtn').onclick = () => $('sidebar').classList.toggle('open');
+document.querySelector('.content').onclick = () => $('sidebar').classList.remove('open');
+$('logout').onclick = async (e) => {
+  e.preventDefault();
+  if (!confirm('Are you sure you want to logout?')) return;
+  try { await api('/auth/logout', { method: 'POST' }); }
+  catch (err) { return alert('Logout failed. Try again.'); }
+  localStorage.removeItem('selectedAccount');
+  location.href = 'login.html';
+};
 
 function add(parent, cls, text) {
   const d = document.createElement('div');
@@ -62,11 +110,11 @@ function render() {
   const last = {};
   messages.forEach((m) => (last[m.phone] = m));
   $('list').textContent = Object.keys(last).length ? '' : 'No messages yet.';
-  Object.values(last).reverse()
+  Object.values(last)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .forEach((m) => {
       const item = add($('list'), 'conv' + (m.phone === current ? ' on' : ''), names[m.phone] || m.phone);
-      add(item, '', m.text).style.color = '#667085';
+      add(item, '', m.text);
       item.onclick = () => { current = m.phone; render(); };
     });
 
@@ -74,9 +122,8 @@ function render() {
   $('chat').textContent = '';
   messages.filter((m) => m.phone === current).forEach((m) => {
     const bubble = add($('chat'), 'msg ' + m.direction, m.text);
-    const time = new Date(m.createdAt).toLocaleString('en-IN');
     const s = document.createElement('small');
-    s.textContent = time + (m.isAuto ? ' · auto' : '');
+    s.textContent = new Date(m.createdAt).toLocaleString('en-IN') + (m.isAuto ? ' · auto' : '');
     bubble.append(s);
   });
   $('chat').scrollTop = $('chat').scrollHeight;
@@ -107,10 +154,12 @@ $('autoSave').onclick = async () => {
 };
 
 (async () => {
-  const [auto, c] = await Promise.all([api('/inbox/auto-reply'), api('/inbox/contacts')]);
-  $('autoOn').checked = auto.enabled;
-  $('autoText').value = auto.text;
-  c.contacts.forEach((x) => (names[x.phone] = x.name));
+  try {
+    const [auto, c] = await Promise.all([api('/inbox/auto-reply'), api('/inbox/contacts')]);
+    $('autoOn').checked = auto.enabled;
+    $('autoText').value = auto.text;
+    c.contacts.forEach((x) => (names[x.phone] = x.name));
+  } catch (err) { $('note').textContent = err.message; }
   await load();
   setInterval(load, 10000);
 })();
