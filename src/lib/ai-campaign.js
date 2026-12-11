@@ -32,4 +32,24 @@ Return JSON only: {"options":[{"title":"","message":""}]}`;
   return JSON.parse(text).options;
 }
 
-module.exports = { generateCampaign };
+async function chatReply(messages) {
+  const model = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: 'You are a WhatsApp marketing assistant. Reply briefly in plain text, in the user\'s language. Do not invent statistics or prices.' }] },
+        contents: messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
+      }),
+    }
+  );
+  if (!res.ok) throw new Error(`Gemini error ${res.status}`);
+  const data = await res.json();
+  const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('');
+  if (!text) throw new Error('Empty AI response');
+  return text;
+}
+
+module.exports = { generateCampaign, chatReply };

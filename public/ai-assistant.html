@@ -208,31 +208,33 @@ function addOption(option, language) {
   el('genResults').append(item);
 }
 
-// Chat (demo replies only, not real AI yet)
+// Chat
+let history = [];
 function addMsg(text, who) {
   const div = document.createElement('div');
   div.className = 'msg ' + who;
   div.textContent = text;
   el('chatBox').append(div);
   el('chatBox').scrollTop = el('chatBox').scrollHeight;
+  return div;
 }
-function botReply(q) {
-  const s = q.toLowerCase();
-  if (s.includes('diwali')) return 'Hi {{1}}! 🪔 Our Diwali special is here. Reply YES for details.';
-  if (s.includes('time')) return 'Try early evening, then compare reply rates for your own contacts.';
-  if (s.includes('repl')) return 'Use the contact’s name, keep it short and ask one clear question.';
-  if (s.includes('follow')) return 'Hi {{1}}, thanks for your interest. Reply YES for more details.';
-  return 'I can help with offers, follow-ups, send times and replies.';
-}
-function sendMessage() {
+async function sendMessage() {
   const text = el('chatInput').value.trim();
   if (!text) return;
-  addMsg(text, 'user');
   el('chatInput').value = '';
-  setTimeout(() => addMsg(botReply(text), 'bot'), 600);
+  addMsg(text, 'user');
+  const bubble = addMsg('Typing...', 'bot');
+  const messages = [...history, { role: 'user', text }].slice(-9);
+  try {
+    const { reply } = await post('/api/v1/ai/chat', { messages });
+    bubble.textContent = reply;
+    history = [...messages, { role: 'model', text: reply.slice(0, 4000) }];
+  } catch (err) {
+    bubble.textContent = err.message;
+  }
 }
 function quickAsk(q) { el('chatInput').value = q; sendMessage(); }
-function clearChat() { el('chatBox').innerHTML = ''; }
+function clearChat() { history = []; el('chatBox').innerHTML = ''; }
 
 // Translator
 const LANGS = { en: 'English', te: 'Telugu', ta: 'Tamil', hi: 'Hindi', ur: 'Urdu', ml: 'Malayalam', kn: 'Kannada' };

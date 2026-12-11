@@ -44,10 +44,9 @@ label{display:block;font-size:12px;font-weight:700;color:var(--navy);margin:14px
 input,select,textarea{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:9px;font-size:13px;background:#fff}
 textarea{min-height:110px;resize:vertical}
 .row3,.tpl-grid{display:grid;grid-template-columns:1fr;gap:14px}.tpl-grid{margin-top:14px}
-.ai-hero{background:linear-gradient(135deg,var(--deep),var(--dark));border-radius:14px;padding:22px;color:#fff;margin-bottom:18px}
-.ai-hero p{margin:8px 0 14px;font-size:12.5px}
-.ai-row,.actions{display:flex;gap:10px;flex-wrap:wrap}
-.ai-row input{flex:1;min-width:220px}
+.info-box{background:linear-gradient(135deg,var(--deep),var(--dark));border-radius:14px;padding:22px;color:#fff;margin-bottom:18px}
+.info-box p{margin-top:8px;font-size:12.5px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
 .tpl-item{background:var(--light);border:1px solid var(--border);border-radius:12px;padding:16px}
 .tpl-head{display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px}
 .pill{display:inline-block;padding:4px 10px;border-radius:99px;font-size:10px;font-weight:700;background:#eaf2ff;color:var(--blue)}
@@ -111,13 +110,9 @@ textarea{min-height:110px;resize:vertical}
   </header>
 
   <section class="content">
-    <div class="ai-hero">
-      <h3><i class="bi bi-stars"></i> AI Template Generator</h3>
-      <p>Coming soon.</p>
-      <div class="ai-row">
-        <input placeholder="e.g. Diwali offer template" disabled>
-        <button class="btn btn-outline" disabled><i class="bi bi-robot"></i> Generate Template</button>
-      </div>
+    <div class="info-box">
+      <h3><i class="bi bi-info-circle"></i> Create your templates</h3>
+      <p>You can generate templates using the AI Assistant, or create them manually below. All saved templates appear in My Templates.</p>
     </div>
 
     <div class="card" id="createCard">

@@ -2,7 +2,7 @@ const express = require('express');
 const { z } = require('zod');
 
 const LANGUAGES = require('../../lib/languages');
-const { generateCampaign } = require('../../lib/ai-campaign');
+const { generateCampaign, chatReply } = require('../../lib/ai-campaign');
 const { requireAuth, requireActive } = require('../../middleware/auth');
 const { HttpError } = require('../../middleware/errors');
 
@@ -33,6 +33,23 @@ router.post('/campaign', async (req, res) => {
   }
 
   res.json({ success: true, options });
+});
+
+const chatSchema = z.object({
+  messages: z.array(z.object({
+    role: z.enum(['user', 'model']),
+    text: z.string().trim().min(1).max(4000),
+  })).min(1).max(10),
+});
+
+router.post('/chat', async (req, res) => {
+  const { messages } = chatSchema.parse(req.body);
+  try {
+    res.json({ success: true, reply: await chatReply(messages) });
+  } catch (err) {
+    console.error('AI chat failed:', err.message);
+    throw new HttpError(502, 'AI could not reply. Try again.');
+  }
 });
 
 module.exports = router;
