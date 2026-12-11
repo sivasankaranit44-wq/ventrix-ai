@@ -1,5 +1,6 @@
 const express = require('express');
 const { z } = require('zod');
+const rateLimit = require('express-rate-limit')
 
 const LANGUAGES = require('../../lib/languages');
 const { generateCampaign, chatReply } = require('../../lib/ai-campaign');
@@ -17,6 +18,13 @@ const schema = z.object({
 
 router.use(requireAuth);
 router.use(requireActive);
+// each business: 30 AI requests per 15 minutes
+router.use(rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  keyGenerator: (req) => req.businessId,
+  message: { error: 'Too many AI requests. Please try again in a few minutes.' },
+}));
 router.get('/languages', (req, res) => {
   res.json({ success: true, languages: LANGUAGES });
 });
