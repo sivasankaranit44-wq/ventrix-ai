@@ -220,7 +220,8 @@ nav{background:#1b2a3a;border-bottom:none;box-shadow:0 2px 12px rgba(27,42,58,.1
     </div>
 
     <div class="hero-image-wrap reveal visible d2">
-      <img class="hero-image" src="hero-robot.jpeg" alt="Ventrix AI chatbot replying to WhatsApp messages">
+      <video class="hero-image" id="heroVideo" src="hero.mp4" autoplay muted playsinline
+             style="aspect-ratio:16/9;width:100%;max-width:560px"></video>
     </div>
   </div>
 </header>
@@ -366,6 +367,14 @@ nav{background:#1b2a3a;border-bottom:none;box-shadow:0 2px 12px rgba(27,42,58,.1
 </div>
 
 <script>
+  const clips=['hero.mp4','shop.mp4'];
+let clip=0;
+const heroVideo=document.getElementById('heroVideo');
+heroVideo.addEventListener('ended',()=>{
+  clip=(clip+1)%clips.length;
+  heroVideo.src=clips[clip];
+  heroVideo.play();
+});
 function toggleMenu(){document.getElementById('mobileMenu').classList.toggle('open')}
 const observer=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}})},{threshold:.15});
 document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
