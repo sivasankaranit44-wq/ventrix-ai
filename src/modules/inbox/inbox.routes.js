@@ -17,9 +17,23 @@ router.get('/messages', async (req, res) => {
   });
   res.json({ success: true, messages: messages.reverse() });
 });
+
 router.get('/auto-reply', async (req, res) => {
   const b = await prisma.business.findUnique({ where: { id: req.businessId } });
   res.json({ success: true, enabled: b.autoReplyEnabled, text: b.autoReplyText || '' });
+});
+
+router.put('/auto-reply', async (req, res) => {
+  const data = z.object({
+    enabled: z.boolean(),
+    text: z.string().trim().min(1).max(1000),
+  }).parse(req.body);
+
+  await prisma.business.update({
+    where: { id: req.businessId },
+    data: { autoReplyEnabled: data.enabled, autoReplyText: data.text },
+  });
+  res.json({ success: true });
 });
 
 router.get('/contacts', async (req, res) => {
@@ -49,18 +63,6 @@ router.post('/send', async (req, res) => {
   });
   res.json({ success: true });
 });
-router.put('/auto-reply', async (req, res) => {
-  const data = z.object({
-    enabled: z.boolean(),
-    text: z.string().trim().min(1).max(1000),
-  }).parse(req.body);
-
-  await prisma.business.update({
-    where: { id: req.businessId },
-    data: { autoReplyEnabled: data.enabled, autoReplyText: data.text },
-  });
-  res.json({ success: true });
-});
 
 // Testing only: pretends a customer sent a message
 router.post('/simulate', async (req, res) => {
@@ -82,12 +84,9 @@ router.post('/simulate', async (req, res) => {
     return res.json({ success: true, autoReplied: false });
   }
 
+  // mock only, so no hourly limit here (the demo can repeat messages)
   const business = await prisma.business.findUnique({ where: { id: businessId } });
-  // one auto-reply per number per hour, so two bots cannot loop
-  const recent = await prisma.message.findFirst({
-    where: { businessId, phone, isAuto: true, createdAt: { gt: new Date(Date.now() - 3600000) } },
-  });
-  if (!business.autoReplyEnabled || !business.autoReplyText || recent) {
+  if (!business.autoReplyEnabled || !business.autoReplyText) {
     return res.json({ success: true, autoReplied: false });
   }
 
@@ -99,6 +98,16 @@ router.post('/simulate', async (req, res) => {
     },
   });
   res.json({ success: true, autoReplied: true });
+});
+
+// Testing only: removes demo chats
+router.post('/demo/clear', async (req, res) => {
+  if (config.whatsapp.provider !== 'mock') throw new HttpError(404, 'Not available.');
+  const { phones } = z.object({ phones: z.array(z.string().max(20)).max(10) }).parse(req.body);
+  const r = await prisma.message.deleteMany({
+    where: { businessId: req.businessId, phone: { in: phones } },
+  });
+  res.json({ success: true, deleted: r.count });
 });
 
 module.exports = router;

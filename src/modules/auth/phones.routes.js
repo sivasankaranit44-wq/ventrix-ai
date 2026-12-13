@@ -17,6 +17,7 @@ const otpLimiter = rateLimit({
   limit: 5,
   standardHeaders: true,
   legacyHeaders: false,
+  skip:() =>! config.isProd,
   message: {
     success: false,
     message: 'Too many verification requests. Please try again later.',

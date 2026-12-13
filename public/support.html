@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Support — Ventrix AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<style>
+:root{--green:#25d366;--green-dark:#128c7e;--green-deep:#075e54;--navy:#172b4d;--text:#344054;--muted:#667085;--light:#f5f7fa;--border:#e4e7ec;--danger:#f04438;--blue:#2970ff;--purple:#7f56d9;--shadow:0 12px 30px rgba(16,24,40,.07);--radius:16px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;overflow-x:hidden;color:var(--text);background:var(--light);font-family:Inter,sans-serif}
+button,input{font-family:inherit}button{cursor:pointer;border:0}a{text-decoration:none;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.sidebar{position:fixed;z-index:1000;top:0;left:0;width:265px;height:100vh;height:100dvh;padding:23px 16px;overflow-y:auto;background:linear-gradient(180deg,#101828,#172b4d);transition:transform .3s}
+.brand{display:block;margin:0 4px 26px;padding:4px 6px}.brand img{display:block;width:100%;height:auto}
+.menu-label{padding:14px 11px 9px;color:#667085;font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.nav-list{display:flex;flex-direction:column;gap:4px;list-style:none}
+.nav-link{display:flex;align-items:center;gap:12px;padding:12px;color:#98a2b3;border-radius:10px;font-size:12px;transition:.25s}
+.nav-link i{width:19px;text-align:center;font-size:16px}
+.nav-link:hover{color:#fff;background:rgba(255,255,255,.08)}
+.nav-link.active{color:#fff;background:linear-gradient(135deg,var(--green-deep),var(--green-dark));font-weight:700}
+.upgrade-card{margin-top:32px;padding:16px;background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.2);border-radius:13px}
+.upgrade-card h3{margin-bottom:6px;color:#fff;font-size:12px}
+.upgrade-card p{margin-bottom:13px;color:#98a2b3;font-size:10px}
+.upgrade-button{width:100%;padding:9px;color:#fff;background:var(--green-dark);border-radius:8px;font-size:10px;font-weight:700}
+.overlay{position:fixed;z-index:999;inset:0;display:none;background:rgba(16,24,40,.55)}.overlay.show{display:block}
+.main{width:calc(100% - 265px);min-width:0;margin-left:265px}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;padding:15px 32px;background:rgba(255,255,255,.92);border-bottom:1px solid var(--border);backdrop-filter:blur(14px)}
+.topbar-left{display:flex;align-items:center;gap:12px;min-width:0}
+.mobile-menu{display:none;flex:none;width:40px;height:40px;color:var(--navy);background:var(--light);border-radius:10px;font-size:18px;place-items:center}
+.topbar-title h2{color:var(--navy);font-size:20px}.topbar-title p{margin-top:4px;color:var(--muted);font-size:11px}
+.topbar-right{display:flex;align-items:center;gap:13px}
+.content{padding:30px 32px;max-width:980px}
+.profile-wrap{position:relative}
+.avatar{display:grid;width:38px;height:38px;color:#fff;background:linear-gradient(135deg,var(--blue),var(--purple));border-radius:50%;place-items:center;font-size:12px;font-weight:800}
+.profile-menu{position:absolute;top:calc(100% + 10px);right:0;width:210px;max-width:calc(100vw - 24px);padding:8px;background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:0 18px 40px rgba(16,24,40,.14);opacity:0;visibility:hidden;transform:translateY(-6px);transition:.2s;z-index:1100}
+.profile-menu.show{opacity:1;visibility:visible;transform:none}
+.profile-menu strong{display:block;padding:10px;color:var(--navy);font-size:12.5px}
+.menu-item{display:flex;align-items:center;gap:10px;width:100%;padding:11px 10px;color:var(--text);background:none;border-radius:9px;font-size:12px;font-weight:600;text-align:left}
+.menu-item:hover{background:var(--light)}.menu-item.logout{color:var(--danger)}
+.card{margin-bottom:18px;padding:22px;background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card h3{color:var(--navy);font-size:15px}.sub{margin-top:4px;color:var(--muted);font-size:11px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 15px;border:1px solid transparent;border-radius:9px;font-size:11px;font-weight:800;transition:.2s}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn-green{color:#fff;background:var(--green-dark)}
+.btn-outline{color:var(--navy);background:#fff;border-color:var(--border)}
+.btn-outline:hover{border-color:var(--blue);color:var(--blue)}
+input{width:100%;padding:12px 14px;color:var(--text);background:#fff;border:1px solid var(--border);border-radius:9px;font-size:13px;outline:none}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,112,255,.12)}
+.chat-box{display:flex;flex-direction:column;gap:10px;height:340px;overflow-y:auto;margin:14px 0;padding:16px;background:var(--light);border-radius:14px}
+.msg{max-width:80%;padding:11px 14px;border-radius:14px;font-size:12.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.msg.user{align-self:flex-end;color:#fff;background:var(--green-dark)}
+.msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--border)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row input{flex:1;min-width:200px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{padding:8px 13px;color:var(--navy);background:#fff;border:1px solid var(--border);border-radius:99px;font-size:11.5px;font-weight:600}
+.chip:hover{border-color:var(--green);background:#e8f8ef}
+details{padding:14px 0;border-bottom:1px solid var(--border)}details:last-child{border-bottom:0}
+summary{cursor:pointer;color:var(--navy);font-size:13px;font-weight:700}
+details p{margin-top:8px;color:var(--muted);font-size:12.5px;line-height:1.6}
+.contact{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+@media(max-width:899px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:none}.main{width:100%;margin-left:0}.mobile-menu{display:grid}.topbar{padding:12px 16px}.content{padding:20px 16px}}
+@media(max-width:640px){.topbar{min-height:64px;padding-top:calc(10px + env(safe-area-inset-top))}.topbar-title h2{font-size:17px}.topbar-title p{display:none}.back-text{display:none}.content{padding:14px 12px calc(20px + env(safe-area-inset-bottom))}.card{padding:16px;border-radius:14px}input{font-size:16px}.btn{min-height:44px}.msg{max-width:90%}.contact .btn{flex:1 1 100%}}
+</style>
+<script src="js/api.js"></script>
+<script src="js/auth-guard.js"></script>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="dashboard.html"><img src="logo-white.png" alt="Ventrix AI"></a>
+  <div class="menu-label">Main Menu</div>
+  <ul class="nav-list"><!-- js/sidebar.js fills this --></ul>
+  <div class="menu-label">Account</div>
+  <ul class="nav-list">
+    <li><a class="nav-link" href="settings.html"><i class="bi bi-gear"></i> Settings</a></li>
+    <li><a class="nav-link" href="#"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+  </ul>
+  <div class="upgrade-card">
+    <h3>Growth Plan</h3>
+    <p>Upgrade your plan to send more messages every month.</p>
+    <button class="upgrade-button" onclick="location.href='plans.html'">Upgrade Plan</button>
+  </div>
+</aside>
+<div class="overlay" id="overlay"></div>
+
+<main class="main">
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="mobile-menu" id="mobileMenuButton" aria-label="Open menu"><i class="bi bi-list"></i></button>
+    <div class="topbar-title"><h2>Support</h2><p>Get help, read FAQs or contact our team</p></div>
+  </div>
+  <div class="topbar-right">
+    <a href="dashboard.html" class="btn btn-outline"><i class="bi bi-arrow-left"></i><span class="back-text"> Back</span></a>
+    <div class="profile-wrap">
+      <button class="avatar" id="profileAvatar" title="Account" aria-haspopup="true" aria-expanded="false"><i class="bi bi-person-fill"></i></button>
+      <div class="profile-menu" id="profileMenu" role="menu">
+        <strong id="menuName">My Account</strong>
+        <button class="menu-item" onclick="location.href='settings.html'"><i class="bi bi-gear"></i> Settings</button>
+        <button class="menu-item logout"><i class="bi bi-box-arrow-right"></i> Logout</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="content">
+
+  <div class="card">
+    <h3><i class="bi bi-robot" style="color:var(--green-dark)"></i> Ask AI Support</h3>
+    <div class="sub">Instant answers about using Ventrix AI.</div>
+    <div class="chat-box" id="chatBox">
+      <div class="msg bot">Hi! 👋 Ask me anything about using Ventrix AI.</div>
+    </div>
+    <div class="row">
+      <input id="chatInput" maxlength="500" placeholder="Type your question...">
+      <button class="btn btn-green" id="sendBtn"><i class="bi bi-send"></i> Send</button>
+      <button class="btn btn-outline" id="clearBtn">Clear</button>
+    </div>
+    <div class="chips">
+      <button class="chip">How do I import contacts?</button>
+      <button class="chip">Why can't I reply to a customer?</button>
+      <button class="chip">How do I schedule a campaign?</button>
+      <button class="chip">What is a template?</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><i class="bi bi-question-circle" style="color:var(--blue)"></i> Frequently asked questions</h3>
+    <details><summary>How do I add contacts?</summary>
+      <p>Open Contacts and click Add Contact, or use Import Excel/CSV. The file needs a "name" column and a "phone" column. You will be asked to confirm that these contacts agreed to receive your WhatsApp messages.</p></details>
+    <details><summary>What is the 24-hour reply window?</summary>
+      <p>You can reply to a customer with free text only within 24 hours of their last message. After that, send an approved template from Bulk Messages or Campaigns.</p></details>
+    <details><summary>How do templates work?</summary>
+      <p>{{1}} is the contact's name. {{2}}, {{3}} are values you type when you create a campaign. The same template name in different languages is treated as versions of one template.</p></details>
+    <details><summary>How many messages are sent at once?</summary>
+      <p>The first 100 messages go out right away. Click "Send next 100" to continue with the rest of the audience.</p></details>
+    <details><summary>How do I schedule a campaign?</summary>
+      <p>Open Scheduler, choose the audience and template, then pick a date and time at least 1 minute from now. Times use your device time zone. You can edit or cancel it while it is still scheduled.</p></details>
+    <details><summary>What happens when a customer replies STOP?</summary>
+      <p>The contact is marked as opted out and is skipped in later campaigns.</p></details>
+  </div>
+
+  <div class="card">
+    <h3><i class="bi bi-headset" style="color:var(--purple)"></i> Contact our team</h3>
+    <div class="sub">Need to talk to a person? Reach us here.</div>
+    <div class="contact">
+      <a class="btn btn-outline" id="mailLink"><i class="bi bi-envelope"></i> Email support</a>
+      <a class="btn btn-green" id="waLink" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> WhatsApp us</a>
+    </div>
+  </div>
+
+</section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const tr = (s) => (window.VX_I18N ? window.VX_I18N.t(s) : s);
+
+// ===== EDIT THESE: your real support contacts =====
+const SUPPORT = { email: 'support@example.com', whatsapp: '919999999999' };
+$('mailLink').href = 'mailto:' + SUPPORT.email + '?subject=Ventrix%20AI%20support';
+$('waLink').href = 'https://wa.me/' + SUPPORT.whatsapp;
+
+// ===== Sidebar + profile =====
+function toggleMenu(open) {
+  $('sidebar').classList.toggle('open', open);
+  $('overlay').classList.toggle('show', open);
+}
+$('mobileMenuButton').addEventListener('click', () => toggleMenu(!$('sidebar').classList.contains('open')));
+$('overlay').addEventListener('click', () => toggleMenu(false));
+try {
+  const acc = JSON.parse(localStorage.getItem('selectedAccount'));
+  if (acc?.name) $('menuName').textContent = acc.name;
+} catch (e) {}
+$('profileAvatar').addEventListener('click', (e) => {
+  e.stopPropagation();
+  $('profileAvatar').setAttribute('aria-expanded', $('profileMenu').classList.toggle('show'));
+});
+$('profileMenu').addEventListener('click', (e) => e.stopPropagation());
+document.addEventListener('click', () => $('profileMenu').classList.remove('show'));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('profileMenu').classList.remove('show'); toggleMenu(false); } });
+// Logout links are handled by auth-guard.js (real server logout)
+
+// ===== AI support chat =====
+let history = [], busy = false;
+
+function addMsg(text, who) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + who;
+  d.setAttribute('data-no-i18n', '');
+  d.textContent = text;
+  $('chatBox').append(d);
+  $('chatBox').scrollTop = $('chatBox').scrollHeight;
+  return d;
+}
+
+async function sendMessage(text) {
+  text = (text || '').trim();
+  if (!text || busy) return;
+  busy = true;
+  $('sendBtn').disabled = true;
+  $('chatInput').value = '';
+  addMsg(text, 'user');
+  const bubble = addMsg(tr('Typing...'), 'bot');
+  const messages = [...history, { role: 'user', text }].slice(-9);
+  try {
+    const { reply } = await api('/ai/support-chat', { method: 'POST', body: { messages } });
+    bubble.textContent = reply;
+    history = [...messages, { role: 'model', text: reply.slice(0, 4000) }];
+  } catch (err) {
+    bubble.textContent = err.message || 'Something went wrong. Please try again.';
+  }
+  $('chatBox').scrollTop = $('chatBox').scrollHeight;
+  $('sendBtn').disabled = false;
+  busy = false;
+}
+
+function clearChat() {
+  history = [];
+  $('chatBox').textContent = '';
+  const g = document.createElement('div');
+  g.className = 'msg bot';
+  g.textContent = 'Hi! 👋 Ask me anything about using Ventrix AI.';
+  $('chatBox').append(g);
+}
+
+$('sendBtn').addEventListener('click', () => sendMessage($('chatInput').value));
+$('chatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendMessage($('chatInput').value); });
+$('clearBtn').addEventListener('click', clearChat);
+document.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => sendMessage(b.textContent)));
+</script>
+<script src="js/sidebar.js?v=3"></script>
+</body>
+</html>

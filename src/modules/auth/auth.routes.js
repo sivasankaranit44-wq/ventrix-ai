@@ -22,6 +22,7 @@ const authLimiter = rateLimit({
   limit: 10,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
+  skip: () => !config.isProd,
   message: { error: 'Too many attempts. Please wait 15 minutes and try again.' },
 });
 

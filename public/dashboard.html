@@ -19,7 +19,7 @@ button,input,select{font-family:inherit}button{cursor:pointer;border:0}a{text-de
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(37,211,102,.4)}50%{box-shadow:0 0 0 10px rgba(37,211,102,0)}}
 @keyframes gradientMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 .app{display:flex;min-height:100vh}
-.sidebar{position:fixed;z-index:1000;top:0;left:0;width:265px;height:100vh;padding:23px 16px;overflow-y:auto;color:#98a2b3;background:linear-gradient(180deg,#101828,#172b4d);box-shadow:8px 0 30px rgba(16,24,40,.1);transition:.35s;animation:fadeRight .7s both}
+.sidebar{position:fixed;z-index:1000;top:0;left:0;width:265px;height:100vh;padding:23px 16px;overflow-y:auto;color:#98a2b3;background:linear-gradient(180deg,#101828,#172b4d);box-shadow:8px 0 30px rgba(16,24,40,.1);transition:.35s}
 .brand{display:block;margin:0 4px 26px;padding:10px 12px;background:#fff;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .brand img{display:block;width:100%;height:auto}
 .menu-label{padding:14px 11px 9px;color:#667085;font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
@@ -300,5 +300,6 @@ function updateChart(){
   chart.update();
 }
 </script>
+<script src="js/sidebar.js?v=4"></script>
 </body>
 </html>

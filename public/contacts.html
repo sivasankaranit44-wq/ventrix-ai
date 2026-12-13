@@ -20,7 +20,7 @@ button,input,select{font-family:inherit}button{cursor:pointer;border:0}a{text-de
 @keyframes popIn{0%{opacity:0;transform:translateY(14px) scale(.96)}100%{opacity:1;transform:none}}
 @keyframes gradientMove{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 .app{display:flex;min-height:100vh}
-.sidebar{position:fixed;z-index:1000;top:0;left:0;width:265px;height:100vh;padding:23px 16px;overflow-y:auto;color:#98a2b3;background:linear-gradient(180deg,#101828,#172b4d);box-shadow:8px 0 30px rgba(16,24,40,.1);transition:.35s;animation:fadeRight .7s both}
+.sidebar{position:fixed;z-index:1000;top:0;left:0;width:265px;height:100vh;padding:23px 16px;overflow-y:auto;color:#98a2b3;background:linear-gradient(180deg,#101828,#172b4d);box-shadow:8px 0 30px rgba(16,24,40,.1);transition:.35s}
 .brand{display:flex;align-items:center;gap:12px;padding:4px 9px 32px}
 .brand-logo{display:grid;width:44px;height:44px;color:#fff;background:linear-gradient(135deg,var(--green-deep),var(--green));border-radius:14px;place-items:center;font-size:22px;animation:glow 2.8s infinite}
 .brand h1{color:#fff;font-size:15px;font-weight:800}.brand span{display:block;margin-top:4px;color:#98a2b3;font-size:10px}
@@ -138,7 +138,7 @@ tr:hover td{background:#f8fcfa}
   <div class="menu-label">Account</div>
   <ul class="nav-list">
     <li><a class="nav-link" href="settings.html"><i class="bi bi-gear"></i> Settings</a></li>
-    <li><a class="nav-link" href="login.html"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+   <li><a class="nav-link" href="#" onclick="logout();return false;"><i class="bi bi-box-arrow-right"></i> Logout</a></li> 
   </ul>
   <div class="upgrade-card">
     <h3>Growth Plan</h3>
@@ -780,5 +780,6 @@ function renderContacts() {
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="js/import.js"></script>
 <script src="js/groups.js"></script>
+<script src="js/sidebar.js"></script>
 </body>
 </html>
