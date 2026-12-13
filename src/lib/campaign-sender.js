@@ -39,7 +39,7 @@ async function sendNextBatch(campaign) {
     ).map((t) => [t.id, t])
   );
 
-   // Contacts can opt out or be deleted after the campaign is created, so check again now.
+  // Contacts can opt out or be deleted after the campaign is created, so check again now.
   const allowed = new Set(
     (
       await prisma.contact.findMany({
@@ -56,7 +56,7 @@ async function sendNextBatch(campaign) {
 
   try {
     for (const m of pending) {
-            if (!allowed.has(m.contactId)) {
+      if (!allowed.has(m.contactId)) {
         await prisma.campaignMessage.update({
           where: { id: m.id },
           data: { status: 'SKIPPED', reason: 'Opted out or deleted before sending' },
@@ -68,11 +68,13 @@ async function sendNextBatch(campaign) {
         const template = templates.get(m.templateId);
         if (!template) throw new Error('Template was deleted.');
 
+        const text = renderBody(template.body, m.contactName, params);
+
         const { messageId } = await whatsapp.sendTemplate({
           to: m.phone,
           templateName: template.name,
           language: template.language,
-          text: renderBody(template.body, m.contactName, params),
+          text,
         });
 
         await prisma.campaignMessage.update({
@@ -80,6 +82,13 @@ async function sendNextBatch(campaign) {
           data: { status: 'SENT', providerMessageId: messageId, sentAt: new Date() },
         });
         sent += 1;
+
+        // NEW: show it in the inbox. A failure here must not mark the message FAILED.
+        await prisma.message
+          .create({
+            data: { businessId, phone: m.phone, direction: 'OUT', text, providerMessageId: messageId },
+          })
+          .catch((e) => console.error('Inbox save failed:', e.message));
       } catch (err) {
         await prisma.campaignMessage.update({
           where: { id: m.id },

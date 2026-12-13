@@ -2,67 +2,142 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Templates — Ventrix AI</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <style>
-:root{--green:#25d366;--dark:#128c7e;--deep:#075e54;--navy:#172b4d;--text:#344054;--muted:#667085;--light:#f5f7fa;--border:#e4e7ec;--blue:#2970ff;--danger:#f04438}
+:root{--green:#25d366;--green-dark:#128c7e;--green-deep:#075e54;--navy:#172b4d;--text:#344054;--muted:#667085;--light:#f5f7fa;--border:#e4e7ec;--success:#12b76a;--warning:#f79009;--danger:#f04438;--blue:#2970ff;--purple:#7f56d9;--shadow:0 12px 30px rgba(16,24,40,.07);--radius:16px}
 *{margin:0;padding:0;box-sizing:border-box}
-body{min-height:100vh;color:var(--text);background:var(--light);font-family:Inter,sans-serif;overflow-x:hidden}
-button,input,select,textarea{font-family:inherit}button{cursor:pointer;border:0}a{text-decoration:none;color:inherit}
-.sidebar{position:fixed;z-index:1000;top:0;left:0;width:265px;height:100vh;padding:23px 16px;overflow-y:auto;color:#98a2b3;background:linear-gradient(180deg,#101828,#172b4d);transition:.3s}
-.brand{display:block;margin:0 4px 26px;padding:4px 6px}.brand img{width:100%}
-.menu-label{padding:14px 11px 9px;color:#667085;font-size:9px;font-weight:800;text-transform:uppercase}
+html{scroll-behavior:smooth}
+body{min-height:100vh;overflow-x:hidden;color:var(--text);background:var(--light);font-family:Inter,sans-serif}
+button,input,select,textarea{font-family:inherit}
+button{cursor:pointer;border:0}
+a{text-decoration:none;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+/* ===== Layout ===== */
+.app{display:flex;min-height:100vh}
+.sidebar{position:fixed;z-index:1000;top:0;left:0;width:265px;height:100vh;height:100dvh;padding:23px 16px;overflow-y:auto;background:linear-gradient(180deg,#101828,#172b4d);transition:transform .3s}
+.brand{display:block;margin:0 4px 26px;padding:4px 6px}
+.brand img{display:block;width:100%;height:auto}
+.menu-label{padding:14px 11px 9px;color:#667085;font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
 .nav-list{display:flex;flex-direction:column;gap:4px;list-style:none}
-.nav-link{display:flex;gap:12px;padding:12px;border-radius:10px;font-size:12px}
+.nav-link{display:flex;align-items:center;gap:12px;padding:12px;color:#98a2b3;border-radius:10px;font-size:12px;transition:.25s}
+.nav-link i{width:19px;text-align:center;font-size:16px}
 .nav-link:hover{color:#fff;background:rgba(255,255,255,.08)}
-.nav-link.active{color:#fff;background:linear-gradient(135deg,var(--deep),var(--dark));font-weight:700}
-.upgrade-card{margin-top:32px;padding:16px;background:rgba(37,211,102,.1);border-radius:13px;font-size:10px}
+.nav-link.active{color:#fff;background:linear-gradient(135deg,var(--green-deep),var(--green-dark));font-weight:700}
+.upgrade-card{margin-top:32px;padding:16px;background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.2);border-radius:13px}
 .upgrade-card h3{margin-bottom:6px;color:#fff;font-size:12px}
-.upgrade-card button{width:100%;margin-top:12px;padding:9px;color:#fff;background:var(--dark);border-radius:8px;font-size:10px;font-weight:700}
-.main{margin-left:265px}
-.topbar{position:relative;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;padding:15px 32px;background:#fff;border-bottom:1px solid var(--border)}
-.topbar-left,.topbar-right{display:flex;align-items:center;gap:12px}
-.topbar h2{color:var(--navy);font-size:20px}.topbar p{color:var(--muted);font-size:11px}
-.mobile-menu{display:none;width:37px;height:37px;border-radius:9px;background:var(--light)}
-.profile-wrap{position:relative}
-.avatar{width:37px;height:37px;border-radius:50%;color:#fff;background:linear-gradient(135deg,var(--blue),#7f56d9);font-size:12px;font-weight:800}
-.profile-menu{display:none;position:absolute;top:47px;right:0;width:200px;padding:8px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 18px 40px rgba(16,24,40,.14)}
-.profile-menu.show{display:block}
-.profile-menu strong{display:block;padding:10px;font-size:12px;color:var(--navy)}
-.menu-item{display:flex;gap:10px;width:100%;padding:10px;background:none;border-radius:9px;font-size:12px}
-.menu-item:hover{background:var(--light)}.logout{color:var(--danger)}
+.upgrade-card p{margin-bottom:13px;color:#98a2b3;font-size:10px}
+.upgrade-button{width:100%;padding:9px;color:#fff;background:var(--green-dark);border-radius:8px;font-size:10px;font-weight:700}
+.overlay{position:fixed;z-index:999;inset:0;display:none;background:rgba(16,24,40,.55)}
+.overlay.show{display:block}
+.main{width:calc(100% - 265px);min-width:0;margin-left:265px}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;padding:15px 32px;background:rgba(255,255,255,.92);border-bottom:1px solid var(--border);backdrop-filter:blur(14px)}
+.topbar-left{display:flex;align-items:center;gap:12px;min-width:0}
+.mobile-menu{display:none;flex:none;width:40px;height:40px;color:var(--navy);background:var(--light);border-radius:10px;font-size:18px;place-items:center}
+.topbar-title{min-width:0}
+.topbar-title h2{color:var(--navy);font-size:20px}
+.topbar-title p{margin-top:4px;color:var(--muted);font-size:11px}
+.topbar-right{display:flex;align-items:center;gap:13px}
 .content{padding:30px 32px}
-.card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:18px}
-.card h3{color:var(--navy);font-size:15px}.sub{margin-top:4px;color:var(--muted);font-size:11px}
-.btn{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 15px;border-radius:9px;font-size:11px;font-weight:800;border:1px solid transparent}
-.btn-green{color:#fff;background:var(--dark)}.btn-blue{color:#fff;background:var(--blue)}
+
+/* ===== Profile ===== */
+.profile-wrap{position:relative}
+.avatar{display:grid;width:38px;height:38px;color:#fff;background:linear-gradient(135deg,var(--blue),var(--purple));border-radius:50%;place-items:center;font-size:12px;font-weight:800;overflow:hidden;transition:box-shadow .2s}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar:hover,.avatar[aria-expanded="true"]{box-shadow:0 0 0 3px rgba(41,112,255,.3)}
+.profile-menu{position:absolute;top:calc(100% + 10px);right:0;width:230px;max-width:calc(100vw - 24px);padding:8px;background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:0 18px 40px rgba(16,24,40,.14);opacity:0;visibility:hidden;transform:translateY(-6px);transition:.2s;z-index:1100}
+.profile-menu.show{opacity:1;visibility:visible;transform:none}
+.profile-head{display:flex;align-items:center;gap:10px;padding:10px 10px 12px;margin-bottom:6px;border-bottom:1px solid var(--border)}
+.mini{display:grid;flex:none;width:34px;height:34px;color:#fff;background:linear-gradient(135deg,var(--blue),var(--purple));border-radius:50%;place-items:center;font-size:11px;font-weight:800;overflow:hidden}
+.mini img{width:100%;height:100%;object-fit:cover}
+.profile-head strong{display:block;color:var(--navy);font-size:12.5px}
+.profile-head span{color:var(--muted);font-size:10.5px}
+.menu-item{display:flex;align-items:center;gap:10px;width:100%;padding:11px 10px;color:var(--text);background:none;border-radius:9px;font-size:12px;font-weight:600;text-align:left}
+.menu-item i{font-size:15px;color:var(--muted)}
+.menu-item:hover{background:var(--light)}
+.menu-item.logout,.menu-item.logout i{color:var(--danger)}
+
+/* ===== Components ===== */
+.card{margin-bottom:18px;padding:22px;background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card h3{color:var(--navy);font-size:15px}
+.sub{margin-top:4px;color:var(--muted);font-size:11px;line-height:1.5}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 15px;border:1px solid transparent;border-radius:9px;font-size:11px;font-weight:800;transition:.2s}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn-sm{min-height:34px;font-size:10.5px}
+.btn-green{color:#fff;background:var(--green-dark)}
+.btn-blue{color:#fff;background:var(--blue)}
 .btn-outline{color:var(--navy);background:#fff;border-color:var(--border)}
+.btn-outline:hover{border-color:var(--blue);color:var(--blue)}
 .btn-danger{color:var(--danger);background:#fdecea}
-label{display:block;font-size:12px;font-weight:700;color:var(--navy);margin:14px 0 6px}
-input,select,textarea{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:9px;font-size:13px;background:#fff}
-textarea{min-height:110px;resize:vertical}
-.row3,.tpl-grid{display:grid;grid-template-columns:1fr;gap:14px}.tpl-grid{margin-top:14px}
-.ai-hero{background:linear-gradient(135deg,var(--deep),var(--dark));border-radius:14px;padding:22px;color:#fff;margin-bottom:18px}
-.ai-hero p{margin:8px 0 14px;font-size:12.5px}
-.ai-row,.actions{display:flex;gap:10px;flex-wrap:wrap}
-.ai-row input{flex:1;min-width:220px}
-.tpl-item{background:var(--light);border:1px solid var(--border);border-radius:12px;padding:16px}
-.tpl-head{display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px}
-.pill{display:inline-block;padding:4px 10px;border-radius:99px;font-size:10px;font-weight:700;background:#eaf2ff;color:var(--blue)}
-.tpl-text{font-size:12px;background:#fff;border:1px solid var(--border);border-radius:9px;padding:12px;margin-bottom:10px;white-space:pre-wrap}
+label{display:block;margin:14px 0 6px;color:var(--navy);font-size:12px;font-weight:700}
+input,select,textarea{width:100%;padding:12px 14px;color:var(--text);background:#fff;border:1px solid var(--border);border-radius:9px;font-size:13px;outline:none;transition:.2s}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,112,255,.12)}
+textarea{min-height:120px;resize:vertical;line-height:1.5}
+
+/* ===== AI box ===== */
+.info-box{margin-bottom:18px;padding:22px;color:#fff;background:linear-gradient(135deg,var(--green-deep),var(--green-dark));border-radius:14px}
+.info-box h3{margin-bottom:8px;color:#fff;font-size:16px}
+.info-box > p{color:rgba(255,255,255,.88);font-size:12.5px}
+
+/* ===== Form ===== */
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .vars{display:flex;gap:8px;flex-wrap:wrap}
-.vars button{padding:5px 11px;border-radius:99px;background:#eaf2ff;color:var(--blue);font-size:11px;font-weight:700}
-#formError{display:none;margin-top:14px;background:#fef3f2;color:#b42318;padding:12px;border-radius:10px;font-size:12.5px}
-.overlay{position:fixed;z-index:999;inset:0;display:none;background:rgba(16,24,40,.55)}.overlay.show{display:block}
-@media(min-width:900px){.row3{grid-template-columns:repeat(3,1fr)}.tpl-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:899px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:none}.main{margin-left:0}.mobile-menu{display:block}.content{padding:20px 16px}.topbar{padding:12px 16px}}
+.vars button{padding:7px 13px;color:var(--blue);background:#eaf2ff;border-radius:99px;font-size:11px;font-weight:700}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#formError{display:none;margin-top:14px;padding:12px;color:#b42318;background:#fef3f2;border-radius:10px;font-size:12.5px;line-height:1.5}
+
+/* ===== Template list ===== */
+.list-tools{display:grid;grid-template-columns:1fr 200px auto;gap:12px;align-items:end;margin-top:6px}
+.count{padding-bottom:12px;color:var(--muted);font-size:11px;font-weight:700;white-space:nowrap}
+.tpl-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.tpl-grid .empty{grid-column:1/-1}
+.tpl-item{padding:16px;background:var(--light);border:1px solid var(--border);border-radius:12px}
+.tpl-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+.tpl-head strong{color:var(--navy);font-size:13px;word-break:break-word}
+.pill{flex:none;padding:4px 10px;color:var(--blue);background:#eaf2ff;border-radius:99px;font-size:10px;font-weight:700}
+.tpl-text{margin-bottom:10px;padding:12px;font-size:12px;line-height:1.5;background:#fff;border:1px solid var(--border);border-radius:9px;white-space:pre-wrap;word-break:break-word}
+.empty{padding:22px;text-align:center;color:var(--muted);font-size:12.5px;background:var(--light);border:1px dashed var(--border);border-radius:12px}
+
+/* ===== Responsive ===== */
+@media(max-width:899px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:none}
+  .main{width:100%;margin-left:0}
+  .mobile-menu{display:grid}
+  .topbar{padding:12px 16px}
+  .content{padding:20px 16px}
+}
+@media(max-width:760px){
+  .row3,.tpl-grid{grid-template-columns:1fr}
+  .row3{gap:0}
+  .list-tools{grid-template-columns:1fr;gap:0}
+  .count{padding:8px 0 0}
+}
+@media(max-width:640px){
+  .topbar{min-height:64px;padding-top:calc(10px + env(safe-area-inset-top))}
+  .topbar-title h2{font-size:17px}
+  .topbar-title p{display:none}
+  .back-text{display:none}
+  .content{padding:14px 12px calc(20px + env(safe-area-inset-bottom))}
+  .card,.info-box{padding:16px;border-radius:14px}
+  input,select,textarea{padding:13px 14px;font-size:16px}
+  .btn{min-height:44px}
+  .btn-sm{min-height:40px}
+  #saveBtn,#cancelEdit,#trBtn{flex:1 1 100%}
+  #trTo{width:100%!important}
+  .tpl-item .actions .btn{flex:1 1 auto}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script src="js/api.js"></script>
 <script src="js/auth-guard.js"></script>
+<script src="js/ai-helper.js?v=3"></script>
 </head>
 <body>
+<div class="app">
 
 <aside class="sidebar" id="sidebar">
   <a class="brand" href="dashboard.html"><img src="logo-white.png" alt="Ventrix AI"></a>
@@ -70,109 +145,177 @@ textarea{min-height:110px;resize:vertical}
   <ul class="nav-list">
     <li><a class="nav-link" href="dashboard.html"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a></li>
     <li><a class="nav-link" href="inbox.html"><i class="bi bi-chat-left-text"></i> Inbox</a></li>
+    <li><a class="nav-link active" href="templates.html"><i class="bi bi-file-earmark-text"></i> Templates</a></li>
     <li><a class="nav-link" href="contacts.html"><i class="bi bi-people"></i> Contacts</a></li>
+    <li><a class="nav-link" href="campaigns.html"><i class="bi bi-megaphone"></i> Campaigns</a></li>
     <li><a class="nav-link" href="bulk-messages.html"><i class="bi bi-send"></i> Bulk Messages</a></li>
     <li><a class="nav-link" href="scheduler.html"><i class="bi bi-calendar3"></i> Scheduler</a></li>
-    <li><a class="nav-link" href="campaigns.html"><i class="bi bi-megaphone"></i> Campaigns</a></li>
-    <li><a class="nav-link active" href="templates.html"><i class="bi bi-file-earmark-text"></i> Templates</a></li>
-    <li><a class="nav-link" href="ai-assistant.html"><i class="bi bi-stars"></i> AI Assistant</a></li>
+    <li><a class="nav-link" href="support.html"><i class="bi bi-headset"></i> Support</a></li>
     <li><a class="nav-link" href="analytics.html"><i class="bi bi-bar-chart"></i> Analytics</a></li>
   </ul>
   <div class="menu-label">Account</div>
   <ul class="nav-list">
     <li><a class="nav-link" href="settings.html"><i class="bi bi-gear"></i> Settings</a></li>
-    <li><a class="nav-link" href="#" onclick="logout();return false"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+    <li><a class="nav-link" href="login.html"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
   </ul>
   <div class="upgrade-card">
     <h3>Growth Plan</h3>
-    <p>8,240 of 10,000 monthly messages used.</p>
-    <button>Upgrade Plan</button>
+    <p>Upgrade your plan to send more messages every month.</p>
+    <button class="upgrade-button" type="button" onclick="location.href='plans.html'">Upgrade Plan</button>
   </div>
 </aside>
 <div class="overlay" id="overlay"></div>
 
 <main class="main">
-  <header class="topbar">
-    <div class="topbar-left">
-      <button class="mobile-menu" id="menuBtn"><i class="bi bi-list"></i></button>
-      <div><h2>Templates</h2><p>Create and manage reusable message templates</p></div>
-    </div>
-    <div class="topbar-right">
-      <a href="dashboard.html" class="btn btn-outline"><i class="bi bi-arrow-left"></i> Back</a>
-      <div class="profile-wrap">
-        <button class="avatar" id="avatar"><i class="bi bi-person-fill"></i></button>
-        <div class="profile-menu" id="profileMenu">
-          <strong id="menuName">My Account</strong>
-          <button class="menu-item" onclick="location.href='settings.html'"><i class="bi bi-gear"></i> Settings</button>
-          <button class="menu-item logout" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Logout</button>
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="mobile-menu" id="mobileMenuButton" type="button" aria-label="Open menu"><i class="bi bi-list"></i></button>
+    <div class="topbar-title"><h2>Templates</h2><p>Create and manage reusable message templates</p></div>
+  </div>
+  <div class="topbar-right">
+    <a href="dashboard.html" class="btn btn-outline"><i class="bi bi-arrow-left"></i><span class="back-text"> Back</span></a>
+    <div class="profile-wrap">
+      <button class="avatar" id="profileAvatar" type="button" title="Account" aria-haspopup="true" aria-expanded="false"><i class="bi bi-person-fill"></i></button>
+      <div class="profile-menu" id="profileMenu" role="menu">
+        <div class="profile-head">
+          <div class="mini" id="menuAvatar"><i class="bi bi-person-fill"></i></div>
+          <div><strong id="menuName">My Account</strong><span>Growth Plan</span></div>
         </div>
+        <button class="menu-item" type="button" role="menuitem" onclick="location.href='settings.html'"><i class="bi bi-gear"></i> Settings</button>
+        <button class="menu-item logout" type="button" role="menuitem"><i class="bi bi-box-arrow-right"></i> Logout</button>
       </div>
     </div>
-  </header>
+  </div>
+</header>
 
-  <section class="content">
-    <div class="ai-hero">
-      <h3><i class="bi bi-stars"></i> AI Template Generator</h3>
-      <p>Coming soon.</p>
-      <div class="ai-row">
-        <input placeholder="e.g. Diwali offer template" disabled>
-        <button class="btn btn-outline" disabled><i class="bi bi-robot"></i> Generate Template</button>
-      </div>
+<section class="content">
+
+  <div class="info-box">
+    <h3><i class="bi bi-stars"></i> AI Template Generator</h3>
+    <p>Describe your goal and AI writes 3 message options. Pick one, edit it, then save it here. AI and manual templates are listed together.</p>
+    <div class="vx-form">
+      <input type="text" id="aiGoal" maxlength="500" placeholder="e.g. Invite fresh leads for a free demo">
+      <select id="aiTone"><option value="friendly">Friendly</option><option value="professional">Professional</option><option value="urgent">Urgent</option></select>
+      <select id="aiLang"><option>English</option><option>Tamil</option><option>Telugu</option><option>Hindi</option></select>
+      <button class="vx-btn" type="button" id="aiBtn" onclick="aiGenerate()"><i class="bi bi-robot"></i> Generate</button>
     </div>
+    <div class="vx-status" id="aiStatus"></div>
+    <div class="vx-options" id="aiOptions"></div>
+  </div>
 
-    <div class="card" id="createCard">
-      <h3>Create New Template</h3>
-      <div class="sub">{{1}} is the contact's name; {{2}}, {{3}} come from the campaign.</div>
-      <div class="row3">
-        <div><label>Template name</label><input id="tplName" placeholder="e.g. diwali_offer"></div>
-        <div><label>Language</label><select id="tplLang"><option selected>English</option><option>Tamil</option><option>Telugu</option><option>Hindi</option><option>Marathi</option><option>Gujarati</option></select></div>
-        <div><label>Category</label><select id="tplCat"><option value="MARKETING">Marketing</option><option value="UTILITY">Utility</option></select></div>
-      </div>
-      <label>Template message</label>
-      <textarea id="tplMsg" maxlength="1024" placeholder="e.g. Hi {{1}}, special offer for you! Reply YES."></textarea>
-      <label>Insert variable</label>
-      <div class="vars">
-        <button onclick="insertVar('{{1}}')">{{1}} name</button>
-        <button onclick="insertVar('{{2}}')">{{2}}</button>
-        <button onclick="insertVar('{{3}}')">{{3}}</button>
-      </div>
-      <div id="formError"></div>
-      <div class="actions" style="margin-top:20px">
-        <button class="btn btn-green" id="saveBtn" onclick="saveTemplate()">Save Template</button>
-        <button class="btn btn-outline" id="cancelEdit" onclick="resetForm()">Cancel edit</button>
-      </div>
+  <div class="card" id="createCard">
+    <h3>Create New Template</h3>
+    <div class="sub">{{1}} is the contact's name; {{2}}, {{3}} come from the campaign.</div>
+    <div class="row3">
+      <div><label for="tplName">Template name</label><input id="tplName" maxlength="60" placeholder="e.g. diwali_offer"></div>
+      <div><label for="tplLang">Language</label>
+        <select id="tplLang"><option selected>English</option><option>Tamil</option><option>Telugu</option><option>Hindi</option><option>Marathi</option><option>Gujarati</option></select></div>
+      <div><label for="tplCat">Category</label>
+        <select id="tplCat"><option value="MARKETING">Marketing</option><option value="UTILITY">Utility</option></select></div>
     </div>
 
-    <div class="card">
-      <h3>My Templates</h3>
-      <div class="sub">Same name in different languages = versions of one template.</div>
-      <div class="tpl-grid" id="tplList"></div>
+    <label for="tplMsg">Template message</label>
+    <textarea id="tplMsg" maxlength="1024" placeholder="e.g. Hi {{1}}, special offer for you! Reply YES."></textarea>
+
+    <label>Insert variable</label>
+    <div class="vars">
+      <button type="button" onclick="insertVar('{{1}}')">{{1}} name</button>
+      <button type="button" onclick="insertVar('{{2}}')">{{2}}</button>
+      <button type="button" onclick="insertVar('{{3}}')">{{3}}</button>
     </div>
-  </section>
+
+    <label>Translate this message</label>
+    <div class="actions">
+      <select id="trTo" style="width:auto;min-width:150px"><option>English</option><option selected>Tamil</option><option>Telugu</option><option>Hindi</option></select>
+      <button class="btn btn-blue" type="button" id="trBtn" onclick="translateMsg()"><i class="bi bi-translate"></i> Translate</button>
+    </div>
+    <div class="sub">Translates the message above and sets the Language to match. Then click Save Template to add it as another language version.</div>
+
+    <div id="formError"></div>
+    <div class="actions" style="margin-top:20px">
+      <button class="btn btn-green" id="saveBtn" type="button" onclick="saveTemplate()">Save Template</button>
+      <button class="btn btn-outline" id="cancelEdit" type="button" onclick="resetForm()">Cancel edit</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>My Templates</h3>
+    <div class="sub">Same name in different languages = versions of one template. Templates made with AI on the Bulk Messages page stay on that page.</div>
+    <div class="list-tools">
+      <div><label for="tplSearch">Search</label><input id="tplSearch" type="search" placeholder="Search by name or message"></div>
+      <div><label for="tplFilter">Language</label>
+        <select id="tplFilter"><option value="all">All languages</option><option>English</option><option>Tamil</option><option>Telugu</option><option>Hindi</option><option>Marathi</option><option>Gujarati</option></select></div>
+      <div class="count" id="tplCount"></div>
+    </div>
+    <div class="tpl-grid" id="tplList"></div>
+  </div>
+
+</section>
 </main>
+</div>
 
 <script>
 const $ = (id) => document.getElementById(id);
+const RESERVED = 'bulk_';          // names used by the Bulk Messages AI templates
 let editingId = null;
+let allTemplates = [];
 
-$('avatar').onclick = (e) => { e.stopPropagation(); $('profileMenu').classList.toggle('show'); };
-document.addEventListener('click', () => $('profileMenu').classList.remove('show'));
-$('menuBtn').onclick = () => { $('sidebar').classList.toggle('open'); $('overlay').classList.toggle('show'); };
-$('overlay').onclick = $('menuBtn').onclick;
-try {
-  const acc = JSON.parse(localStorage.getItem('selectedAccount'));
-  if (acc?.name) $('menuName').textContent = acc.name;
-} catch (e) {}
-
-async function logout() {
-  if (!confirm('Are you sure you want to logout?')) return;
-  try { await api('/auth/logout', { method: 'POST' }); }
-  catch (err) { return alert('Logout failed. Try again.'); }
-  localStorage.removeItem('selectedAccount');
-  location.href = 'login.html';
+// ===== Sidebar + profile (Logout is handled by auth-guard.js) =====
+const sidebar = $('sidebar'), overlay = $('overlay');
+function toggleMenu(open) {
+  sidebar.classList.toggle('open', open);
+  overlay.classList.toggle('show', open);
 }
+$('mobileMenuButton').addEventListener('click', () => toggleMenu(!sidebar.classList.contains('open')));
+overlay.addEventListener('click', () => toggleMenu(false));
 
+function setAvatar(el, acc, initials) {
+  if (!acc.photo) { el.textContent = initials; return; }
+  const img = new Image();
+  img.alt = acc.name || 'Profile';
+  img.onload = () => { el.textContent = ''; el.appendChild(img); };
+  img.onerror = () => { el.textContent = initials; };
+  img.src = acc.photo;
+}
+(function loadProfile() {
+  let acc = null;
+  try { acc = JSON.parse(localStorage.getItem('selectedAccount')); } catch (e) {}
+  if (!acc) return;
+  const initials = (acc.name || '').split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'VT';
+  $('profileAvatar').title = acc.name || 'Account';
+  $('menuName').textContent = acc.name || 'My Account';
+  setAvatar($('profileAvatar'), acc, initials);
+  setAvatar($('menuAvatar'), acc, initials);
+})();
+
+const profileBtn = $('profileAvatar'), profileMenu = $('profileMenu');
+function closeProfileMenu() { profileMenu.classList.remove('show'); profileBtn.setAttribute('aria-expanded', 'false'); }
+profileBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  profileBtn.setAttribute('aria-expanded', profileMenu.classList.toggle('show'));
+});
+profileMenu.addEventListener('click', (e) => e.stopPropagation());
+document.addEventListener('click', closeProfileMenu);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeProfileMenu(); toggleMenu(false); } });
+
+// ===== Helpers =====
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  node.className = cls;
+  if (text) node.textContent = text;
+  return node;
+}
+function button(cls, label, onClick) {
+  const b = el('button', 'btn ' + cls, label);
+  b.type = 'button';
+  b.addEventListener('click', onClick);
+  return b;
+}
+function slug(s) {
+  return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);
+}
 function insertVar(v) { $('tplMsg').value += v; $('tplMsg').focus(); }
+
 function showFormError(msg) {
   $('formError').textContent = msg || '';
   $('formError').style.display = msg ? 'block' : 'none';
@@ -191,48 +334,116 @@ function fillForm(t) {
 }
 function resetForm() { fillForm({}); setMode(null); }
 
-$('tplName').oninput = (e) => {
+$('tplName').addEventListener('input', (e) => {
   e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '_');
-};
+});
 
-function el(tag, cls, text) {
-  const node = document.createElement(tag);
-  node.className = cls;
-  if (text) node.textContent = text;
-  return node;
+// ===== AI: generate message options =====
+async function aiGenerate() {
+  const goal = $('aiGoal').value.trim();
+  const status = $('aiStatus'), box = $('aiOptions');
+  box.textContent = '';
+  if (!window.VX_AI) { status.textContent = 'AI helper did not load. Please refresh the page.'; return; }
+  if (goal.length < 5) { status.textContent = 'Describe the goal in a few words.'; return; }
+  status.textContent = 'Generating...';
+  try {
+    const options = await VX_AI.run($('aiBtn'), () => VX_AI.generate(goal, $('aiTone').value, $('aiLang').value));
+    status.textContent = options.length ? 'Pick one. You can edit it before saving.' : 'AI had no suggestions. Try again.';
+    options.forEach((o) => {
+      const card = el('div', 'vx-opt');
+      card.append(el('strong', '', o.title), el('p', '', o.message), button('btn-green', 'Use this', () => useOption(o)));
+      box.append(card);
+    });
+  } catch (err) {
+    status.textContent = err.message || 'AI could not generate messages.';
+  }
 }
-function button(cls, label, onClick) {
-  const b = el('button', 'btn ' + cls, label);
-  b.onclick = onClick;
-  return b;
+
+function useOption(o) {
+  $('tplMsg').value = o.message;
+  $('tplLang').value = $('aiLang').value;
+  if (!$('tplName').value.trim()) $('tplName').value = slug(o.title);
+  setMode(null);
+  $('createCard').scrollIntoView({ behavior: 'smooth' });
+  $('tplMsg').focus();
 }
+
+// ===== AI: translate the message =====
+async function translateMsg() {
+  const text = $('tplMsg').value.trim();
+  const to = $('trTo').value;
+  if (!window.VX_AI) return showFormError('AI helper did not load. Please refresh the page.');
+  if (!text) return showFormError('Write or generate a message first.');
+  if (to === $('tplLang').value) return showFormError('Choose a different language to translate to.');
+  showFormError('');
+  try {
+    const out = await VX_AI.run($('trBtn'), () => VX_AI.translate(text, to, $('tplLang').value));
+    $('tplMsg').value = out;
+    $('tplLang').value = to;
+    setMode(null);   // saves as a new language version, never overwrites the one being edited
+  } catch (err) {
+    showFormError(err.message || 'Could not translate.');
+  }
+}
+
+// ===== Template list =====
 function renderTemplate(t) {
   const item = el('div', 'tpl-item');
   const head = el('div', 'tpl-head');
-  head.append(el('strong', '', t.name), el('span', 'pill', t.language + ' · ' + t.category));
+  const name = el('strong', '', t.name);
+  const pill = el('span', 'pill', t.language + ' · ' + t.category);
+  name.setAttribute('data-no-i18n', '');
+  pill.setAttribute('data-no-i18n', '');
+  head.append(name, pill);
+
+  const body = el('div', 'tpl-text', t.body);
+  body.setAttribute('data-no-i18n', '');
+
   const actions = el('div', 'actions');
   actions.append(
-    button('btn-blue', 'Use', () => { location.href = 'campaigns.html'; }),
-    button('btn-outline', 'Edit', () => {
+    button('btn-blue btn-sm', 'Use', () => { location.href = 'bulk-messages.html?template=' + encodeURIComponent(t.name); }),
+    button('btn-outline btn-sm', 'Edit', () => {
       fillForm(t); setMode(t.id);
       $('createCard').scrollIntoView({ behavior: 'smooth' });
     }),
-    button('btn-danger', 'Delete', () => deleteTemplate(t))
+    button('btn-danger btn-sm', 'Delete', () => deleteTemplate(t))
   );
-  item.append(head, el('div', 'tpl-text', t.body), actions);
+  item.append(head, body, actions);
   return item;
+}
+
+function renderList() {
+  const list = $('tplList');
+  const q = $('tplSearch').value.trim().toLowerCase();
+  const lang = $('tplFilter').value;
+  const items = allTemplates.filter((t) =>
+    (lang === 'all' || t.language === lang) &&
+    (!q || String(t.name).toLowerCase().includes(q) || String(t.body).toLowerCase().includes(q)));
+
+  list.textContent = '';
+  $('tplCount').textContent = items.length + (items.length === 1 ? ' template' : ' templates');
+  if (!items.length) {
+    list.appendChild(el('div', 'empty', allTemplates.length
+      ? 'No templates match your search.'
+      : 'No templates yet. Create your first one above.'));
+    return;
+  }
+  items.forEach((t) => list.appendChild(renderTemplate(t)));
 }
 
 async function loadTemplates() {
   const list = $('tplList');
   try {
     const { templates } = await api('/templates');
-    list.textContent = templates.length ? '' : 'No templates yet. Create your first one above.';
-    templates.forEach((t) => list.appendChild(renderTemplate(t)));
+    allTemplates = (templates || []).filter((t) => !String(t.name).startsWith(RESERVED));
+    renderList();
   } catch (err) {
     list.textContent = 'Could not load templates: ' + (err.message || 'error');
   }
 }
+
+$('tplSearch').addEventListener('input', renderList);
+$('tplFilter').addEventListener('change', renderList);
 
 async function saveTemplate() {
   const body = {
@@ -242,6 +453,7 @@ async function saveTemplate() {
     body: $('tplMsg').value.trim(),
   };
   if (!body.name || !body.body) return showFormError('Enter template name and message.');
+  if (body.name.startsWith(RESERVED)) return showFormError('Template names cannot start with "' + RESERVED + '". Please choose another name.');
   $('saveBtn').disabled = true;
   try {
     const path = editingId ? '/templates/' + encodeURIComponent(editingId) : '/templates';
@@ -268,5 +480,6 @@ async function deleteTemplate(t) {
 resetForm();
 loadTemplates();
 </script>
+<script src="js/sidebar.js?v=4"></script>
 </body>
 </html>

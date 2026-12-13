@@ -13,7 +13,9 @@ model Business {
   timezone  String   @default("Asia/Kolkata")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-
+  autoReplyEnabled Boolean @default(false)
+  autoReplyText    String? @db.Text
+  messages         Message[]
   users         User[]
   contacts      Contact[]
   groups        Group[]
@@ -22,6 +24,20 @@ model Business {
   campaigns     Campaign[]
 }
 
+model Message {
+  id                String   @id @default(cuid())
+  phone             String
+  direction         String   // IN or OUT
+  text              String   @db.Text
+  isAuto            Boolean  @default(false)
+  providerMessageId String?  @unique
+  createdAt         DateTime @default(now())
+
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, phone, createdAt])
+}
 model User {
   id              String    @id @default(cuid())
   fullName        String

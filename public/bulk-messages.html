@@ -15,12 +15,11 @@ button,input,select{font-family:inherit}
 button{cursor:pointer;border:0}
 a{text-decoration:none;color:inherit}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-@keyframes gradientMove{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
 @keyframes popIn{0%{opacity:0;transform:translateY(14px) scale(.96)}100%{opacity:1;transform:none}}
 
 /* ===== Layout ===== */
 .app{display:flex;min-height:100vh}
-.sidebar{position:fixed;z-index:1000;top:0;left:0;width:265px;height:100vh;padding:23px 16px;overflow-y:auto;background:linear-gradient(180deg,#101828,#172b4d);transition:transform .3s}
+.sidebar{position:fixed;z-index:1000;top:0;left:0;width:265px;height:100vh;height:100dvh;padding:23px 16px;overflow-y:auto;background:linear-gradient(180deg,#101828,#172b4d);transition:transform .3s}
 .brand{display:block;margin:0 4px 26px;padding:4px 6px}
 .brand img{display:block;width:100%;height:auto}
 .menu-label{padding:14px 11px 9px;color:#667085;font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
@@ -69,24 +68,35 @@ a{text-decoration:none;color:inherit}
 .sub{margin-top:4px;color:var(--muted);font-size:11px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 15px;border:1px solid transparent;border-radius:9px;font-size:11px;font-weight:800;transition:.2s}
 .btn:disabled{opacity:.6;cursor:not-allowed}
-.btn-ai{color:#fff;background:linear-gradient(120deg,var(--green-deep),var(--green-dark),var(--green));background-size:220% 220%;animation:gradientMove 6s infinite}
+.btn-sm{min-height:34px;font-size:10.5px}
 .btn-green{color:#fff;background:var(--green-dark)}
-.btn-blue{color:#fff;background:var(--blue)}
 .btn-outline{color:var(--navy);background:#fff;border-color:var(--border)}
 .btn-outline:hover{border-color:var(--blue);color:var(--blue)}
+.btn-danger{color:var(--danger);background:#fdecea}
 label{display:block;margin:14px 0 6px;color:var(--navy);font-size:12px;font-weight:700}
 input,select{width:100%;padding:12px 14px;color:var(--text);background:#fff;border:1px solid var(--border);border-radius:9px;font-size:13px;outline:none;transition:.2s}
 input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,112,255,.12)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .note{margin-top:12px;padding:10px 12px;color:var(--green-deep);background:#eaf9ef;border-radius:9px;font-size:12px;font-weight:600}
-.note.warn{color:#b54708;background:#fff4e5}
+.empty{padding:20px;text-align:center;color:var(--muted);font-size:12.5px;background:var(--light);border:1px dashed var(--border);border-radius:12px}
 
 /* ===== AI box ===== */
 .ai-hero{margin-bottom:18px;padding:22px;color:#fff;background:linear-gradient(135deg,var(--green-deep),var(--green-dark));border-radius:14px}
-.ai-hero h3{margin-bottom:8px;font-size:16px}
-.ai-hero p{margin-bottom:14px;color:rgba(255,255,255,.85);font-size:12.5px}
-.ai-form{display:flex;gap:10px;flex-wrap:wrap}
-.ai-form input{flex:1;min-width:220px;border:0;border-radius:10px}
+.ai-hero h3{margin-bottom:8px;color:#fff;font-size:16px}
+.ai-hero > p{color:rgba(255,255,255,.88);font-size:12.5px}
+
+/* ===== Template badge + AI template list ===== */
+.tpl-badge{display:inline-block;margin-top:8px;padding:5px 11px;border-radius:99px;font-size:10.5px;font-weight:700}
+.tpl-badge.mine{color:#067647;background:#eaf9ef}
+.tpl-badge.ai{color:#6941c6;background:#f4ebff}
+.ai-list{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tpl-card{padding:14px;background:var(--light);border:2px solid var(--border);border-radius:12px;transition:.2s}
+.tpl-card.sel{border-color:var(--green);background:#e8f8ef}
+.tpl-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
+.tpl-head strong{color:var(--navy);font-size:13px;word-break:break-word}
+.pill{flex:none;padding:4px 10px;color:var(--blue);background:#eaf2ff;border-radius:99px;font-size:10px;font-weight:700}
+.tpl-text{margin-bottom:10px;padding:10px;font-size:12px;line-height:1.5;background:#fff;border:1px solid var(--border);border-radius:9px;white-space:pre-wrap;word-break:break-word}
+.card-actions{display:flex;gap:8px;flex-wrap:wrap}
 
 /* ===== WhatsApp preview ===== */
 .wa-preview{max-width:380px;margin:6px auto 0;padding:18px;background:#e5ddd5;border-radius:14px}
@@ -95,20 +105,18 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
 .wa-time{display:block;margin-top:6px;color:#667;font-size:9.5px;text-align:right}
 .wa-hint{margin-top:8px;color:var(--muted);font-size:11px;text-align:center}
 
-/* ===== Result ===== */
+/* ===== Result + modal ===== */
 .result{display:none;animation:popIn .4s ease}
 .result.show{display:block}
 .report-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
 .report-item{padding:14px;text-align:center;background:var(--light);border:1px solid var(--border);border-radius:11px}
 .report-item strong{display:block;color:var(--navy);font-size:19px}
 .report-item span{color:var(--muted);font-size:10.5px}
-
-/* ===== Modal ===== */
 .modal{display:none;position:fixed;inset:0;z-index:2000;align-items:center;justify-content:center;padding:20px;background:rgba(16,24,40,.55)}
 .modal.show{display:flex;animation:popIn .3s ease}
 .modal-box{width:100%;max-width:420px;padding:26px;text-align:center;background:#fff;border-radius:16px}
 .modal-box h3{margin-bottom:10px;color:var(--navy);font-size:16px}
-.modal-box p{margin-bottom:18px;color:var(--muted);font-size:12.5px;line-height:1.5}
+.modal-box p{margin-bottom:18px;color:var(--muted);font-size:12.5px;line-height:1.5;word-break:break-word}
 .modal-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 
 /* ===== Responsive ===== */
@@ -120,25 +128,28 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
   .topbar{padding:12px 16px}
   .content{padding:20px 16px}
 }
+@media(max-width:700px){.ai-list{grid-template-columns:1fr}}
 @media(max-width:640px){
   .topbar{min-height:64px;padding-top:calc(10px + env(safe-area-inset-top))}
   .topbar-title h2{font-size:17px}
   .topbar-title p{display:none}
   .back-text{display:none}
   .content{padding:14px 12px calc(20px + env(safe-area-inset-bottom))}
-  .card{padding:16px;border-radius:14px}
+  .card,.ai-hero{padding:16px;border-radius:14px}
   .row{grid-template-columns:1fr;gap:0}
   input,select{padding:13px 14px;font-size:16px}
   .btn{min-height:44px}
-  #sendBtn,.ai-form .btn{width:100%}
-  .ai-form input{min-width:0;flex:1 1 100%}
+  .btn-sm{min-height:40px}
+  #sendBtn{width:100%}
   .report-grid{grid-template-columns:repeat(2,1fr)}
   .modal-actions .btn{flex:1 1 100%}
+  .card-actions .btn{flex:1 1 auto}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <script src="js/api.js"></script>
 <script src="js/auth-guard.js"></script>
+<script src="js/ai-helper.js?v=3"></script>
 <script src="js/audience-picker.js"></script>
 </head>
 <body>
@@ -150,12 +161,12 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
   <ul class="nav-list">
     <li><a class="nav-link" href="dashboard.html"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a></li>
     <li><a class="nav-link" href="inbox.html"><i class="bi bi-chat-left-text"></i> Inbox</a></li>
+    <li><a class="nav-link" href="templates.html"><i class="bi bi-file-earmark-text"></i> Templates</a></li>
     <li><a class="nav-link" href="contacts.html"><i class="bi bi-people"></i> Contacts</a></li>
+    <li><a class="nav-link" href="campaigns.html"><i class="bi bi-megaphone"></i> Campaigns</a></li>
     <li><a class="nav-link active" href="bulk-messages.html"><i class="bi bi-send"></i> Bulk Messages</a></li>
     <li><a class="nav-link" href="scheduler.html"><i class="bi bi-calendar3"></i> Scheduler</a></li>
-    <li><a class="nav-link" href="campaigns.html"><i class="bi bi-megaphone"></i> Campaigns</a></li>
-    <li><a class="nav-link" href="templates.html"><i class="bi bi-file-earmark-text"></i> Templates</a></li>
-    <li><a class="nav-link" href="ai-assistant.html"><i class="bi bi-stars"></i> AI Assistant</a></li>
+    <li><a class="nav-link" href="support.html"><i class="bi bi-headset"></i> Support</a></li>
     <li><a class="nav-link" href="analytics.html"><i class="bi bi-bar-chart"></i> Analytics</a></li>
   </ul>
   <div class="menu-label">Account</div>
@@ -166,7 +177,7 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
   <div class="upgrade-card">
     <h3>Growth Plan</h3>
     <p>Upgrade your plan to send more messages every month.</p>
-    <button class="upgrade-button">Upgrade Plan</button>
+    <button class="upgrade-button" type="button" onclick="location.href='plans.html'">Upgrade Plan</button>
   </div>
 </aside>
 <div class="overlay" id="overlay"></div>
@@ -174,20 +185,20 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
 <main class="main">
 <header class="topbar">
   <div class="topbar-left">
-    <button class="mobile-menu" id="mobileMenuButton" aria-label="Open menu"><i class="bi bi-list"></i></button>
+    <button class="mobile-menu" id="mobileMenuButton" type="button" aria-label="Open menu"><i class="bi bi-list"></i></button>
     <div class="topbar-title"><h2>Bulk Messages</h2><p>Send a message to many contacts right now</p></div>
   </div>
   <div class="topbar-right">
     <a href="dashboard.html" class="btn btn-outline"><i class="bi bi-arrow-left"></i><span class="back-text"> Back</span></a>
     <div class="profile-wrap">
-      <button class="avatar" id="profileAvatar" title="Account" aria-haspopup="true" aria-expanded="false"><i class="bi bi-person-fill"></i></button>
+      <button class="avatar" id="profileAvatar" type="button" title="Account" aria-haspopup="true" aria-expanded="false"><i class="bi bi-person-fill"></i></button>
       <div class="profile-menu" id="profileMenu" role="menu">
         <div class="profile-head">
           <div class="mini" id="menuAvatar"><i class="bi bi-person-fill"></i></div>
           <div><strong id="menuName">My Account</strong><span>Growth Plan</span></div>
         </div>
-        <button class="menu-item" role="menuitem" onclick="location.href='settings.html'"><i class="bi bi-gear"></i> Settings</button>
-        <button class="menu-item logout" role="menuitem" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Logout</button>
+        <button class="menu-item" type="button" role="menuitem" onclick="location.href='settings.html'"><i class="bi bi-gear"></i> Settings</button>
+        <button class="menu-item logout" type="button" role="menuitem"><i class="bi bi-box-arrow-right"></i> Logout</button>
       </div>
     </div>
   </div>
@@ -196,12 +207,17 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
 <section class="content">
 
   <div class="ai-hero">
-    <h3><i class="bi bi-stars"></i> What do you want to send?</h3>
-    <p>Type your idea and AI suggests a campaign name. Then pick your audience and template below.</p>
-    <div class="ai-form">
-      <input type="text" id="bulkPrompt" placeholder="e.g. Diwali offer for Telugu customers">
-      <button class="btn btn-ai" onclick="suggestName(this)"><i class="bi bi-robot"></i> Suggest name</button>
+    <h3><i class="bi bi-stars"></i> AI Campaign Generator</h3>
+    <p>Describe your campaign. AI suggests names and writes message options. Templates you save here stay on this page.</p>
+    <div class="vx-form">
+      <input type="text" id="aiPrompt" maxlength="300" placeholder="e.g. Diwali offer for Telugu customers">
+      <select id="aiLang"><option>English</option><option>Tamil</option><option>Telugu</option><option>Hindi</option></select>
+      <button class="vx-btn" type="button" onclick="hero.suggestName(this)"><i class="bi bi-robot"></i> Suggest name</button>
+      <button class="vx-btn" type="button" onclick="hero.writeMessage(this)"><i class="bi bi-magic"></i> Write message</button>
     </div>
+    <div class="vx-names" id="aiNames"></div>
+    <div class="vx-status" id="aiStatus"></div>
+    <div class="vx-options" id="aiOptions"></div>
   </div>
 
   <div class="card" id="composeCard">
@@ -215,7 +231,11 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
     <div id="audiencePicker"></div>
 
     <div class="row">
-      <div><label for="campTpl">Template</label><select id="campTpl" onchange="onTemplateChange()"></select></div>
+      <div>
+        <label for="campTpl">Template</label>
+        <select id="campTpl" onchange="onTemplateChange()"></select>
+        <span class="tpl-badge" id="tplBadge" style="display:none"></span>
+      </div>
       <div><label for="campLang">Default language</label><select id="campLang" onchange="updatePreview()"></select></div>
     </div>
     <div id="paramBox"></div>
@@ -223,7 +243,7 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
     <label>Message preview</label>
     <div class="wa-preview">
       <div class="wa-bubble">
-        <div class="wa-text" id="waPreview">Choose a template to see the message.</div>
+        <div class="wa-text" id="waPreview" data-no-i18n>Choose a template to see the message.</div>
         <span class="wa-time">11:30 AM ✓✓</span>
       </div>
     </div>
@@ -231,7 +251,14 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
 
     <div class="note" id="reviewNote" aria-live="polite">Choose who you want to message.</div>
 
-    <button class="btn btn-green" id="sendBtn" style="margin-top:20px" onclick="openConfirm()"><i class="bi bi-send"></i> Send now</button>
+    <button class="btn btn-green" id="sendBtn" type="button" style="margin-top:20px" onclick="openConfirm()"><i class="bi bi-send"></i> Send now</button>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div><h3><i class="bi bi-stars" style="color:#6941c6"></i> AI templates (this page)</h3><div class="sub">Templates created with AI above. They are not shown on the Templates page.</div></div>
+    </div>
+    <div class="ai-list" id="aiList"></div>
   </div>
 
   <div class="card result" id="resultCard">
@@ -245,7 +272,7 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
       <div class="report-item"><strong id="rRemaining">0</strong><span>Remaining</span></div>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
-      <button class="btn btn-green" id="nextBtn" style="display:none" onclick="sendNext()"><i class="bi bi-send"></i> Send next 100</button>
+      <button class="btn btn-green" id="nextBtn" type="button" style="display:none" onclick="sendNext()"><i class="bi bi-send"></i> Send next 100</button>
       <a href="campaigns.html" class="btn btn-outline"><i class="bi bi-megaphone"></i> View all campaigns</a>
     </div>
   </div>
@@ -254,14 +281,13 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
 </main>
 </div>
 
-<!-- CONFIRM MODAL -->
 <div class="modal" id="confirmModal">
   <div class="modal-box">
     <h3><i class="bi bi-send" style="color:var(--green-dark)"></i> Confirm send</h3>
     <p id="confirmText"></p>
     <div class="modal-actions">
-      <button class="btn btn-green" id="confirmBtn" onclick="confirmSend()"><i class="bi bi-check2"></i> Yes, send now</button>
-      <button class="btn btn-outline" onclick="closeConfirm()"><i class="bi bi-x"></i> Cancel</button>
+      <button class="btn btn-green" id="confirmBtn" type="button" onclick="confirmSend()"><i class="bi bi-check2"></i> Yes, send now</button>
+      <button class="btn btn-outline" type="button" onclick="closeConfirm()"><i class="bi bi-x"></i> Cancel</button>
     </div>
   </div>
 </div>
@@ -270,7 +296,12 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// ===== Sidebar + profile =====
+// Templates created by AI on this page are saved with this prefix, so the Templates page can hide them
+const AI_PREFIX = 'bulk_';
+const isAi = (name) => String(name || '').startsWith(AI_PREFIX);
+const niceName = (name) => (isAi(name) ? String(name).slice(AI_PREFIX.length) : String(name || ''));
+
+// ===== Sidebar + profile (Logout is handled by auth-guard.js) =====
 const sidebar = $('sidebar'), overlay = $('overlay');
 function toggleMenu(open) {
   sidebar.classList.toggle('open', open);
@@ -308,41 +339,58 @@ profileMenu.addEventListener('click', (e) => e.stopPropagation());
 document.addEventListener('click', closeProfileMenu);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeProfileMenu(); toggleMenu(false); closeConfirm(); } });
 
-function logout() {
-  if (!confirm('Are you sure you want to logout?')) return;
-  localStorage.removeItem('selectedAccount');
-  window.location.href = 'index.html';
-}
-
-function suggestName(btn) {
-  const prompt = $('bulkPrompt').value.trim();
-  if (!prompt) { alert('Type what you want to send.'); return; }
-  const old = btn.innerHTML;
-  btn.innerHTML = '<i class="bi bi-arrow-repeat"></i> Working...';
-  setTimeout(() => {
-    btn.innerHTML = old;
-    $('campName').value = ('Bulk — ' + prompt).slice(0, 100);
-    $('composeCard').scrollIntoView({ behavior: 'smooth' });
-  }, 700);
-}
-
-// ===== Audience + template =====
+// ===== State =====
 const picker = AudiencePicker.mount('audiencePicker');
 let templateVersions = [];
 let busy = false;
 let lastCampaignId = null;
 
-async function loadTemplates() {
+// ===== AI box (saves to this page only) =====
+const hero = window.VX_AI
+  ? VX_AI.hero({
+      prefix: AI_PREFIX,
+      onSaved: async (name, language) => {
+        await loadTemplates(name);
+        chooseTemplate(name, language);
+      },
+    })
+  : {
+      suggestName() { alert('AI helper did not load. Please refresh the page.'); },
+      writeMessage() { alert('AI helper did not load. Please refresh the page.'); },
+    };
+
+// ===== Templates =====
+// "My templates" (made on the Templates page) come first and are selected by default.
+// AI templates made on this page are in their own group.
+async function loadTemplates(preferName) {
+  const keep = preferName || $('campTpl').value;
   try { templateVersions = (await api('/templates')).templates || []; } catch (e) { templateVersions = []; }
   const names = [...new Set(templateVersions.map((t) => t.name))];
-  $('campTpl').innerHTML = names.length
-    ? names.map((n) => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join('')
-    : '<option value="">No templates yet</option>';
+  const mine = names.filter((n) => !isAi(n));
+  const ai = names.filter(isAi);
+  const opt = (n) => '<option value="' + esc(n) + '">' + esc(niceName(n)) + '</option>';
+
+  let html = '';
+  if (mine.length) html += '<optgroup label="My templates (Templates page)">' + mine.map(opt).join('') + '</optgroup>';
+  if (ai.length) html += '<optgroup label="AI templates (this page)">' + ai.map(opt).join('') + '</optgroup>';
+  $('campTpl').innerHTML = html || '<option value="">No templates yet</option>';
+
+  $('campTpl').value = names.includes(keep) ? keep : (mine[0] || ai[0] || '');
   onTemplateChange();
+  renderAiList();
+}
+
+function updateBadge(name) {
+  const b = $('tplBadge');
+  if (!name) { b.style.display = 'none'; return; }
+  b.style.display = '';
+  b.className = 'tpl-badge ' + (isAi(name) ? 'ai' : 'mine');
+  b.textContent = isAi(name) ? 'AI template (saved on this page)' : 'From your Templates page';
 }
 
 function onTemplateChange() {
-  const versions = templateVersions.filter((t) => t.name === $('campTpl').value);
+  const name = $('campTpl').value;
+  const versions = templateVersions.filter((t) => t.name === name);
   $('campLang').innerHTML = versions.map((t) => '<option>' + esc(t.language) + '</option>').join('');
   let max = 0;
   versions.forEach((t) => {
@@ -350,7 +398,17 @@ function onTemplateChange() {
   });
   $('paramBox').innerHTML = Array.from({ length: Math.max(0, max - 1) }, (_, i) =>
     '<label>Value for {{' + (i + 2) + '}}</label><input type="text" class="campParam" maxlength="200" oninput="updatePreview()">').join('');
+  updateBadge(name);
   updatePreview();
+  markAiList();
+}
+
+function chooseTemplate(name, lang) {
+  $('campTpl').value = name;
+  onTemplateChange();
+  if (lang && [...$('campLang').options].some((o) => o.value === lang)) $('campLang').value = lang;
+  updatePreview();
+  $('composeCard').scrollIntoView({ behavior: 'smooth' });
 }
 
 function currentParams() {
@@ -373,14 +431,13 @@ function updatePreview() {
     : 'Each contact gets their own name, and their own language if that template version exists.';
 }
 
-// Keeps the review line and the preview in step with the audience picker
 function updateReview() {
   const n = picker.getCount();
   const tpl = $('campTpl').value;
   const note = $('reviewNote');
-  if (!n) { note.className = 'note'; note.textContent = 'Choose who you want to message.'; return; }
   note.className = 'note';
-  note.textContent = n + ' unique recipient' + (n === 1 ? '' : 's') + (tpl ? ' · Template: ' + tpl : '') + ' · Review the list above, then press Send now.';
+  if (!n) { note.textContent = 'Choose who you want to message.'; return; }
+  note.textContent = n + ' unique recipient' + (n === 1 ? '' : 's') + (tpl ? ' · Template: ' + niceName(tpl) : '') + ' · Review the list above, then press Send now.';
 }
 let lastCount = -1;
 setInterval(() => {
@@ -388,6 +445,75 @@ setInterval(() => {
   if (n !== lastCount) { lastCount = n; updatePreview(); }
   updateReview();
 }, 600);
+
+// ===== AI templates list (this page) =====
+function renderAiList() {
+  const box = $('aiList');
+  const items = templateVersions.filter((t) => isAi(t.name));
+  box.textContent = '';
+  if (!items.length) {
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.style.gridColumn = '1 / -1';
+    empty.textContent = 'No AI templates yet. Use "Write message" above to create one.';
+    box.appendChild(empty);
+    return;
+  }
+  items.forEach((t) => {
+    const card = document.createElement('div');
+    card.className = 'tpl-card';
+    card.dataset.name = t.name;
+
+    const head = document.createElement('div');
+    head.className = 'tpl-head';
+    const title = document.createElement('strong');
+    title.textContent = niceName(t.name);
+    title.setAttribute('data-no-i18n', '');
+    const pill = document.createElement('span');
+    pill.className = 'pill';
+    pill.textContent = t.language;
+    pill.setAttribute('data-no-i18n', '');
+    head.append(title, pill);
+
+    const text = document.createElement('div');
+    text.className = 'tpl-text';
+    text.textContent = t.body;
+    text.setAttribute('data-no-i18n', '');
+
+    const actions = document.createElement('div');
+    actions.className = 'card-actions';
+    const use = document.createElement('button');
+    use.type = 'button';
+    use.className = 'btn btn-green btn-sm';
+    use.textContent = 'Use';
+    use.addEventListener('click', () => chooseTemplate(t.name, t.language));
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'btn btn-danger btn-sm';
+    del.textContent = 'Delete';
+    del.addEventListener('click', () => deleteAiTemplate(t));
+    actions.append(use, del);
+
+    card.append(head, text, actions);
+    box.appendChild(card);
+  });
+  markAiList();
+}
+
+function markAiList() {
+  const sel = $('campTpl').value;
+  document.querySelectorAll('#aiList .tpl-card').forEach((c) => c.classList.toggle('sel', c.dataset.name === sel));
+}
+
+async function deleteAiTemplate(t) {
+  if (!confirm('Delete AI template "' + niceName(t.name) + '" (' + t.language + ')?')) return;
+  try {
+    await api('/templates/' + encodeURIComponent(t.id), { method: 'DELETE' });
+    await loadTemplates();
+  } catch (err) {
+    alert(err.message || 'Could not delete the template.');
+  }
+}
 
 // ===== Send now =====
 async function openConfirm() {
@@ -401,7 +527,7 @@ async function openConfirm() {
   const btn = $('sendBtn');
   btn.disabled = true;
   btn.textContent = 'Checking recipients...';
-  try { await picker.refresh(); } catch (e) {}   // re-check opt-outs and numbers right before sending
+  try { await picker.refresh(); } catch (e) {}
   btn.disabled = false;
   btn.innerHTML = '<i class="bi bi-send"></i> Send now';
 
@@ -409,7 +535,7 @@ async function openConfirm() {
   if (!audience) return alert('Choose an audience with at least one contact.');
   const n = picker.getCount();
   $('confirmText').textContent = 'Send "' + name + '" to ' + n + ' unique contact' + (n === 1 ? '' : 's') +
-    ' using template "' + templateName + '" (' + $('campLang').value + ')? The first ' + Math.min(100, n) + ' messages go out immediately.';
+    ' using template "' + niceName(templateName) + '" (' + $('campLang').value + ')? The first ' + Math.min(100, n) + ' messages go out immediately.';
   $('confirmModal').classList.add('show');
 }
 function closeConfirm() { $('confirmModal').classList.remove('show'); }
@@ -491,7 +617,9 @@ async function sendNext() {
   busy = false;
 }
 
-loadTemplates();
+// The Templates page "Use" button opens this page with ?template=name
+loadTemplates(new URLSearchParams(location.search).get('template') || '');
 </script>
+<script src="js/sidebar.js?v=4"></script>
 </body>
 </html>

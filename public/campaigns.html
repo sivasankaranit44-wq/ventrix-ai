@@ -15,11 +15,9 @@ button,input,select{font-family:inherit}
 button{cursor:pointer;border:0}
 a{text-decoration:none;color:inherit}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-@keyframes gradientMove{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
 
-/* ===== Layout ===== */
 .app{display:flex;min-height:100vh}
-.sidebar{position:fixed;z-index:1000;top:0;left:0;width:265px;height:100vh;padding:23px 16px;overflow-y:auto;background:linear-gradient(180deg,#101828,#172b4d);transition:transform .3s}
+.sidebar{position:fixed;z-index:1000;top:0;left:0;width:265px;height:100vh;height:100dvh;padding:23px 16px;overflow-y:auto;background:linear-gradient(180deg,#101828,#172b4d);transition:transform .3s}
 .brand{display:block;margin:0 4px 26px;padding:4px 6px}
 .brand img{display:block;width:100%;height:auto}
 .menu-label{padding:14px 11px 9px;color:#667085;font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
@@ -44,7 +42,6 @@ a{text-decoration:none;color:inherit}
 .topbar-right{display:flex;align-items:center;gap:13px}
 .content{padding:30px 32px}
 
-/* ===== Profile ===== */
 .profile-wrap{position:relative}
 .avatar{display:grid;width:38px;height:38px;color:#fff;background:linear-gradient(135deg,var(--blue),var(--purple));border-radius:50%;place-items:center;font-size:12px;font-weight:800;overflow:hidden;transition:box-shadow .2s}
 .avatar img{width:100%;height:100%;object-fit:cover}
@@ -61,16 +58,13 @@ a{text-decoration:none;color:inherit}
 .menu-item:hover{background:var(--light)}
 .menu-item.logout,.menu-item.logout i{color:var(--danger)}
 
-/* ===== Components ===== */
 .card{margin-bottom:18px;padding:22px;background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
 .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .card h3{color:var(--navy);font-size:15px}
 .sub{margin-top:4px;color:var(--muted);font-size:11px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 15px;border:1px solid transparent;border-radius:9px;font-size:11px;font-weight:800;transition:.2s}
 .btn:disabled{opacity:.6;cursor:not-allowed}
-.btn-ai{color:#fff;background:linear-gradient(120deg,var(--green-deep),var(--green-dark),var(--green));background-size:220% 220%;animation:gradientMove 6s infinite}
 .btn-green{color:#fff;background:var(--green-dark)}
-.btn-blue{color:#fff;background:var(--blue)}
 .btn-outline{color:var(--navy);background:#fff;border-color:var(--border)}
 .btn-outline:hover{border-color:var(--blue);color:var(--blue)}
 label{display:block;margin:14px 0 6px;color:var(--navy);font-size:12px;font-weight:700}
@@ -78,19 +72,10 @@ input,select{width:100%;padding:12px 14px;color:var(--text);background:#fff;bord
 input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,112,255,.12)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 
-/* ===== AI ===== */
 .ai-hero{margin-bottom:18px;padding:22px;color:#fff;background:linear-gradient(135deg,var(--green-deep),var(--green-dark));border-radius:14px}
 .ai-hero h3{margin-bottom:8px;font-size:16px}
-.ai-hero p{margin-bottom:14px;color:rgba(255,255,255,.85);font-size:12.5px}
-.ai-form{display:flex;gap:10px;flex-wrap:wrap}
-.ai-form input{flex:1;min-width:220px;border:0;border-radius:10px}
-.ai-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
-.ai-item{padding:16px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow)}
-.ai-item h4{display:flex;align-items:center;gap:7px;margin-bottom:6px;color:var(--navy);font-size:12.5px}
-.ai-item p{margin-bottom:10px;color:var(--muted);font-size:12px}
-.ai-item .btn{min-height:34px;font-size:10px}
+.ai-hero p{color:rgba(255,255,255,.85);font-size:12.5px}
 
-/* ===== Campaign list ===== */
 .camp-list{display:grid;gap:12px;margin-top:14px}
 .camp-item{padding:16px;background:var(--light);border:1px solid var(--border);border-radius:12px}
 .camp-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
@@ -110,7 +95,6 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
 .camp-actions .btn{min-height:34px;font-size:10.5px}
 .empty{padding:22px;text-align:center;color:var(--muted);font-size:12.5px;background:var(--light);border:1px dashed var(--border);border-radius:12px}
 
-/* ===== Responsive ===== */
 @media(max-width:899px){
   .sidebar{transform:translateX(-100%)}
   .sidebar.open{transform:none}
@@ -126,12 +110,10 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
   .back-text{display:none}
   .content{padding:14px 12px calc(20px + env(safe-area-inset-bottom))}
   .card{padding:16px;border-radius:14px}
-  .row,.ai-grid{grid-template-columns:1fr;gap:0}
-  .ai-grid{gap:10px}
+  .row{grid-template-columns:1fr;gap:0}
   input,select{padding:13px 14px;font-size:16px}
   .btn{min-height:44px}
-  #createBtn,.ai-form .btn{width:100%}
-  .ai-form input{min-width:0;flex:1 1 100%}
+  #createBtn{width:100%}
   .camp-head{flex-direction:column}
   .camp-stats{grid-template-columns:repeat(2,1fr)}
   .camp-actions .btn{flex:1 1 100%}
@@ -141,6 +123,7 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
 </style>
 <script src="js/api.js"></script>
 <script src="js/auth-guard.js"></script>
+<script src="js/ai-helper.js?v=1"></script>
 <script src="js/audience-picker.js"></script>
 </head>
 <body>
@@ -152,12 +135,12 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
   <ul class="nav-list">
     <li><a class="nav-link" href="dashboard.html"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a></li>
     <li><a class="nav-link" href="inbox.html"><i class="bi bi-chat-left-text"></i> Inbox</a></li>
+    <li><a class="nav-link" href="templates.html"><i class="bi bi-file-earmark-text"></i> Templates</a></li>
     <li><a class="nav-link" href="contacts.html"><i class="bi bi-people"></i> Contacts</a></li>
+    <li><a class="nav-link active" href="campaigns.html"><i class="bi bi-megaphone"></i> Campaigns</a></li>
     <li><a class="nav-link" href="bulk-messages.html"><i class="bi bi-send"></i> Bulk Messages</a></li>
     <li><a class="nav-link" href="scheduler.html"><i class="bi bi-calendar3"></i> Scheduler</a></li>
-    <li><a class="nav-link active" href="campaigns.html"><i class="bi bi-megaphone"></i> Campaigns</a></li>
-    <li><a class="nav-link" href="templates.html"><i class="bi bi-file-earmark-text"></i> Templates</a></li>
-    <li><a class="nav-link" href="ai-assistant.html"><i class="bi bi-stars"></i> AI Assistant</a></li>
+    <li><a class="nav-link" href="support.html"><i class="bi bi-headset"></i> Support</a></li>
     <li><a class="nav-link" href="analytics.html"><i class="bi bi-bar-chart"></i> Analytics</a></li>
   </ul>
   <div class="menu-label">Account</div>
@@ -168,7 +151,7 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
   <div class="upgrade-card">
     <h3>Growth Plan</h3>
     <p>Upgrade your plan to send more messages every month.</p>
-    <button class="upgrade-button">Upgrade Plan</button>
+    <button class="upgrade-button" onclick="location.href='plans.html'">Upgrade Plan</button>
   </div>
 </aside>
 <div class="overlay" id="overlay"></div>
@@ -189,7 +172,7 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
           <div><strong id="menuName">My Account</strong><span>Growth Plan</span></div>
         </div>
         <button class="menu-item" role="menuitem" onclick="location.href='settings.html'"><i class="bi bi-gear"></i> Settings</button>
-        <button class="menu-item logout" role="menuitem" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Logout</button>
+        <button class="menu-item logout" role="menuitem"><i class="bi bi-box-arrow-right"></i> Logout</button>
       </div>
     </div>
   </div>
@@ -199,24 +182,16 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
 
   <div class="ai-hero">
     <h3><i class="bi bi-stars"></i> AI Campaign Generator</h3>
-    <p>Describe your campaign and AI suggests a name. Then pick your audience and template below.</p>
-    <div class="ai-form">
-      <input type="text" id="aiPrompt" placeholder="Describe your campaign">
-      <button class="btn btn-ai" onclick="aiGenerate(this)"><i class="bi bi-robot"></i> Generate</button>
+    <p>Describe your campaign. AI suggests names and writes message options you can save as a template.</p>
+    <div class="vx-form">
+      <input type="text" id="aiPrompt" maxlength="300" placeholder="e.g. Weekend offer for Tamil customers">
+      <select id="aiLang"><option>English</option><option>Tamil</option><option>Telugu</option><option>Hindi</option></select>
+      <button class="vx-btn" type="button" onclick="hero.suggestName(this)"><i class="bi bi-robot"></i> Suggest name</button>
+      <button class="vx-btn" type="button" onclick="hero.writeMessage(this)"><i class="bi bi-magic"></i> Write message</button>
     </div>
-  </div>
-
-  <div class="ai-grid">
-    <div class="ai-item">
-      <h4><i class="bi bi-graph-up-arrow" style="color:var(--blue)"></i> Performance Prediction</h4>
-      <p>Predicts reply rate, read rate and best send time.</p>
-      <button class="btn btn-blue" onclick="alert('Performance prediction is coming soon.')"><i class="bi bi-magic"></i> Predict</button>
-    </div>
-    <div class="ai-item">
-      <h4><i class="bi bi-lightbulb" style="color:var(--warning)"></i> Optimization Suggestions</h4>
-      <p>Suggests timing, wording and audience improvements.</p>
-      <button class="btn btn-ai" onclick="alert('Optimization suggestions are coming soon.')"><i class="bi bi-sliders"></i> Optimize</button>
-    </div>
+    <div class="vx-names" id="aiNames"></div>
+    <div class="vx-status" id="aiStatus"></div>
+    <div class="vx-options" id="aiOptions"></div>
   </div>
 
   <div class="card" id="createCard">
@@ -248,6 +223,7 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
           <option value="sending">Sending</option>
           <option value="completed">Completed</option>
           <option value="scheduled">Scheduled</option>
+          <option value="cancelled">Cancelled</option>
         </select>
         <button class="btn btn-outline" onclick="loadCampaigns()"><i class="bi bi-arrow-repeat"></i> Refresh</button>
       </div>
@@ -263,7 +239,7 @@ input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(41,1
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// ===== Sidebar + profile =====
+// ===== Sidebar + profile (Logout is handled by auth-guard.js) =====
 const sidebar = $('sidebar'), overlay = $('overlay');
 function toggleMenu(open) {
   sidebar.classList.toggle('open', open);
@@ -301,27 +277,19 @@ profileMenu.addEventListener('click', (e) => e.stopPropagation());
 document.addEventListener('click', closeProfileMenu);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeProfileMenu(); toggleMenu(false); } });
 
-function logout() {
-  if (!confirm('Are you sure you want to logout?')) return;
-  localStorage.removeItem('selectedAccount');
-  window.location.href = 'index.html';
-}
-
-function aiGenerate(btn) {
-  const prompt = $('aiPrompt').value.trim();
-  if (!prompt) { alert('Describe the campaign you want AI to create.'); return; }
-  const old = btn.innerHTML;
-  btn.innerHTML = '<i class="bi bi-arrow-repeat"></i> Generating...';
-  setTimeout(() => {
-    btn.innerHTML = old;
-    $('campName').value = ('AI Campaign — ' + prompt).slice(0, 100);
-    $('createCard').scrollIntoView({ behavior: 'smooth' });
-  }, 800);
-}
-
 // ===== Create campaign =====
 let templateVersions = [];
 const picker = AudiencePicker.mount('audiencePicker');
+
+// AI box: suggest names, write messages, save as template and select it here
+const hero = VX_AI.hero({
+  onSaved: async (name, language) => {
+    await loadTemplates();
+    $('campTpl').value = name;
+    onTemplateChange();
+    $('campLang').value = language;
+  },
+});
 
 async function loadTemplates() {
   try { templateVersions = (await api('/templates')).templates || []; } catch (e) { templateVersions = []; }
@@ -397,6 +365,16 @@ const STATUS_UI = {
   CANCELLED: { label: 'Cancelled', pill: 'p-gray' },
 };
 
+async function showSummary(btn, c, item) {
+  const out = item.querySelector('.ai-summary');
+  out.style.display = 'block';
+  try {
+    out.textContent = await VX_AI.run(btn, () => VX_AI.summary(c));
+  } catch (err) {
+    out.textContent = err.message || 'AI could not summarise this campaign.';
+  }
+}
+
 function renderCampaign(c) {
   const ui = STATUS_UI[c.status] || { label: c.status, pill: 'p-gray' };
   const done = c.sentCount + c.failedCount + c.skippedCount;
@@ -405,7 +383,7 @@ function renderCampaign(c) {
 
   const item = document.createElement('div');
   item.className = 'camp-item';
-  item.dataset.status = c.status.toLowerCase();
+  item.dataset.status = String(c.status).toLowerCase();
   item.innerHTML =
     '<div class="camp-head"><div><strong>' + esc(c.name) + '</strong><span class="meta">' +
       esc(c.templateName) + ' · ' + esc(c.defaultLanguage) +
@@ -418,16 +396,26 @@ function renderCampaign(c) {
       '<div class="camp-stat"><strong>' + remaining + '</strong><span>Remaining</span></div>' +
     '</div><div class="camp-actions"></div>';
 
+  const actions = item.querySelector('.camp-actions');
   if (canSend) {
     const btn = document.createElement('button');
     btn.className = 'btn btn-green';
     btn.innerHTML = '<i class="bi bi-send"></i> ' + (c.status === 'DRAFT' ? 'Send first 100' : 'Send next 100') +
       (remaining < 100 ? ' (' + remaining + ')' : '');
     btn.addEventListener('click', () => sendBatch(btn, c.id));
-    item.querySelector('.camp-actions').appendChild(btn);
-  } else {
-    item.querySelector('.camp-actions').remove();
+    actions.appendChild(btn);
   }
+  const aiBtn = document.createElement('button');
+  aiBtn.className = 'btn btn-outline';
+  aiBtn.innerHTML = '<i class="bi bi-stars"></i> AI summary';
+  aiBtn.addEventListener('click', () => showSummary(aiBtn, c, item));
+  actions.appendChild(aiBtn);
+
+  const out = document.createElement('div');
+  out.className = 'ai-summary';
+  out.style.display = 'none';
+  out.setAttribute('data-no-i18n', '');
+  item.appendChild(out);
   return item;
 }
 
@@ -469,5 +457,6 @@ function filterStatus() {
 loadTemplates();
 loadCampaigns();
 </script>
+<script src="js/sidebar.js?v=3"></script>
 </body>
 </html>
